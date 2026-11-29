@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>上班族旅行者 · 蒸汽鸟报</title>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module" src="./preview.js"></script>
+<script type="module">
+/**
+ * C 底（CRT 新闻 × HUD）+ 栏目定妆立绘出镜 + A 落版拟声章
+ * 立绘来源：原神/00-栏目总览/角色定妆参考（用户授权素材）
+ */
+import { DUR, SEG, PUNCH } from './timeline.js';
+import { seg, lerp, snap, spring, tween, shake, stageSize, setupCanvas, loadFonts, loadImage } from './motion.js';
+
+const { W, H } = stageSize();
+const ctx = setupCanvas(document.getElementById('c'), W, H);
+const U = Math.min(W, H) / 1080;
+const FONT = '"Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif';
+const FONT_DISP = '"Archivo Black", "Arial Black", ' + FONT;
+
+const C = {
+  bg: '#0C1218', panel: '#15202B', cyan: '#5CE1E6', amber: '#F0B429',
+  ink: '#E8EEF4', mute: 'rgba(232,238,244,0.45)', live: '#DC323C',
+  paper: '#F4ECD8', comicInk: '#16130F', mag: '#E53A6E',
+};
+
+const cast = {
+  charlotte: await loadImage('./assets/cast/charlotte.png'),
+  lumine: await loadImage('./assets/cast/lumine.png'),
+  paimon: await loadImage('./assets/cast/paimon.png'),
+  zhongli: await loadImage('./assets/cast/zhongli.png'),
+};
+
+const META = {
+  charlotte: { name: '夏洛蒂', color: C.cyan },
+  lumine: { name: '旅行者', color: C.amber },
+  paimon: { name: '派蒙', color: '#FFB4D9' },
+  zhongli: { name: '钟离', color: '#C9A227' },
+};
+
+function rr(x, y, w, h, r) {
+  const R = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + R, y);
+  ctx.arcTo(x + w, y, x + w, y + h, R);
+  ctx.arcTo(x + w, y + h, x, y + h, R);
+  ctx.arcTo(x, y + h, x, y, R);
+  ctx.arcTo(x, y, x + w, y, R);
+  ctx.closePath();
+}
+
+function pad() { return { t: 84 * U, b: 88 * U, x: 48 * U }; }
+
+function speakerAt(t) {
+  if (t < SEG.s03[0]) return 'charlotte';
+  if (t < SEG.s04[0]) return 'lumine';
+  if (t < SEG.s05[0]) return 'charlotte';
+  if (t < SEG.s06[0]) return 'lumine';
+  if (t < SEG.s07[0]) return 'charlotte';
+  if (t < SEG.s08[0]) return 'lumine';
+  if (t < SEG.s09[0]) return 'paimon';
+  if (t < SEG.s10[0]) return 'charlotte';
+  if (t < SEG.s11[0]) return 'zhongli';
+  if (t < SEG.s12[0]) return 'lumine';
+  return 'charlotte';
+}
+
+/** Draw portrait contained in box; prefer upper body by anchoring top. */
+function drawPortrait(img, x, y, w, h, alpha = 1) {
+  if (!img?.width) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  rr(x, y, w, h, 14 * U);
+  ctx.clip();
+  const scale = Math.max(w / img.width, h / img.height);
+  const dw = img.width * scale, dh = img.height * scale;
+  const dx = x + (w - dw) / 2;
+  const dy = y + h * 0.08 - dh * 0.02; // bias upward for face
+  ctx.drawImage(img, dx, dy, dw, dh);
+  ctx.restore();
+}
+
+function liveBar(t) {
+  const p = pad();
+  const pulse = 0.55 + 0.45 * Math.sin(t * Math.PI * 2.2);
+  const k = spring(t - 0.05, { freq: 3.2, damp: 0.7 });
+  ctx.save();
+  ctx.globalAlpha = k;
+  ctx.fillStyle = `rgba(220,50,60,${0.85 + 0.15 * pulse})`;
+  ctx.fillRect(p.x, p.t, W - p.x * 2, 48 * U);
+  ctx.fillStyle = '#fff';
+  ctx.font = `800 ${24 * U}px ${FONT}`;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText('直播中  ·  蒸汽鸟报晚间观察', p.x + 16 * U, p.t + 24 * U);
+  ctx.restore();
+}
+
+function namePlate(who, x, y, alpha = 1) {
+  const m = META[who];
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.font = `800 ${26 * U}px ${FONT}`;
+  const tw = ctx.measureText(m.name).width;
+  rr(x, y, tw + 36 * U, 46 * U, 8 * U);
+  ctx.fillStyle = m.color; ctx.fill();
+  ctx.fillStyle = '#0A1520';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText(m.name, x + 18 * U, y + 23 * U);
+  ctx.restore();
+}
+
+function checkRow(label, done, y, appear) {
+  const p = pad();
+  const k = snap(appear);
+  ctx.save();
+  ctx.globalAlpha = k;
+  ctx.translate((1 - k) * 30 * U, 0);
+  ctx.fillStyle = 'rgba(12,18,24,0.82)';
+  rr(p.x + 8 * U, y, W - p.x * 2 - 16 * U, 64 * U, 10 * U); ctx.fill();
+  ctx.strokeStyle = done ? C.cyan : 'rgba(255,255,255,0.2)';
+  ctx.lineWidth = 3 * U;
+  rr(p.x + 24 * U, y + 14 * U, 34 * U, 34 * U, 6 * U); ctx.stroke();
+  if (done) {
+    ctx.strokeStyle = C.cyan; ctx.lineWidth = 4 * U;
+    ctx.beginPath();
+    ctx.moveTo(p.x + 32 * U, y + 32 * U);
+    ctx.lineTo(p.x + 42 * U, y + 42 * U);
+    ctx.lineTo(p.x + 54 * U, y + 22 * U);
+    ctx.stroke();
+  }
+  ctx.fillStyle = done ? C.ink : C.mute;
+  ctx.font = `700 ${28 * U}px ${FONT}`;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText(label, p.x + 76 * U, y + 32 * U);
+  ctx.restore();
+}
+
+function resinBar(t) {
+  const p = pad();
+  const y = H - p.b - 70 * U;
+  const fill = tween(t, [
+    [0, 1],
+    [SEG.s03[0], 1],
+    [SEG.s03[1], 0.55],
+    [SEG.s05[0], 0.55],
+    [SEG.s05[1], 0.2],
+    [DUR, 0.2],
+  ], snap);
+  ctx.fillStyle = C.ink;
+  ctx.font = `700 ${20 * U}px ${FONT}`;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+  ctx.fillText('原粹树脂', p.x + 10 * U, y - 8 * U);
+  ctx.fillStyle = '#0A1520';
+  rr(p.x + 10 * U, y, W - p.x * 2 - 20 * U, 28 * U, 7 * U); ctx.fill();
+  ctx.fillStyle = C.amber;
+  rr(p.x + 10 * U, y, (W - p.x * 2 - 20 * U) * Math.max(0.04, fill), 28 * U, 7 * U); ctx.fill();
+  ctx.textAlign = 'right';
+  ctx.fillText(`${Math.round(fill * 160)} / 160`, W - p.x - 10 * U, y - 8 * U);
+}
+
+function lowerThird(text, t0, t) {
+  const k = snap(seg(t, t0, t0 + 0.3));
+  if (k <= 0) return;
+  ctx.save();
+  ctx.globalAlpha = k;
+  ctx.fillStyle = C.cyan;
+  ctx.fillRect(0, H - 58 * U, W, 58 * U);
+  ctx.fillStyle = '#062026';
+  ctx.font = `800 ${26 * U}px ${FONT}`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, W / 2, H - 29 * U);
+  ctx.restore();
+}
+
+function caption(text, y, alpha = 1) {
+  const p = pad();
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = 'rgba(12,18,24,0.78)';
+  rr(p.x + 8 * U, y, W - p.x * 2 - 16 * U, 72 * U, 10 * U); ctx.fill();
+  ctx.fillStyle = C.ink;
+  ctx.font = `800 ${30 * U}px ${FONT}`;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, p.x + 28 * U, y + 36 * U);
+  ctx.restore();
+}
+
+function scanlines() {
+  ctx.fillStyle = 'rgba(0,0,0,0.16)';
+  for (let y = 0; y < H; y += 4 * U) ctx.fillRect(0, y, W, 2 * U);
+}
+
+function stagePortrait(who, t, alpha = 1) {
+  const p = pad();
+  const top = p.t + 64 * U;
+  const boxH = H * 0.52;
+  const boxW = W - p.x * 2;
+  const x = p.x, y = top;
+
+  // frame
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = C.panel;
+  rr(x, y, boxW, boxH, 16 * U); ctx.fill();
+  ctx.strokeStyle = META[who].color;
+  ctx.lineWidth = 4 * U;
+  rr(x + 3 * U, y + 3 * U, boxW - 6 * U, boxH - 6 * U, 14 * U); ctx.stroke();
+  drawPortrait(cast[who], x + 8 * U, y + 8 * U, boxW - 16 * U, boxH - 16 * U, 1);
+  namePlate(who, x + 18 * U, y + boxH - 64 * U, 1);
+  ctx.restore();
+  return { top, boxH, boxW, x, y };
+}
+
+function guestInset(who, alpha = 1) {
+  const p = pad();
+  const iw = 220 * U, ih = 280 * U;
+  const x = W - p.x - iw - 8 * U;
+  const y = p.t + 70 * U;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = 'rgba(12,18,24,0.55)';
+  rr(x - 6 * U, y - 6 * U, iw + 12 * U, ih + 12 * U, 12 * U); ctx.fill();
+  ctx.strokeStyle = META[who].color;
+  ctx.lineWidth = 3 * U;
+  rr(x - 6 * U, y - 6 * U, iw + 12 * U, ih + 12 * U, 12 * U); ctx.stroke();
+  drawPortrait(cast[who], x, y, iw, ih, 1);
+  namePlate(who, x, y + ih - 40 * U, 1);
+  ctx.restore();
+}
+
+function drawCBase(t) {
+  ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
+  scanlines();
+  liveBar(t);
+
+  const who = speakerAt(t);
+  const enter = spring(t - 0.2, { freq: 2.4, damp: 0.75 });
+
+  if (t < SEG.s03[0]) {
+    stagePortrait('charlotte', t, enter);
+    if (t >= SEG.s01[0] + 4.5) guestInset('lumine', snap(seg(t, SEG.s01[0] + 4.5, SEG.s01[0] + 5.1)));
+    caption(t < SEG.s02[0] ? '专访：资深旅行者' : '每天上线做什么？', H * 0.72, enter);
+  } else if (t < SEG.s06[0]) {
+    stagePortrait('lumine', t, 1);
+    const listY = H * 0.72;
+    checkRow('清委托', t >= SEG.s03[0] + 0.45, listY, seg(t, SEG.s03[0] + 0.15, SEG.s03[0] + 0.55));
+    checkRow('清树脂', t >= SEG.s03[0] + 1.6, listY + 72 * U, seg(t, SEG.s03[0] + 1.3, SEG.s03[0] + 1.7));
+    checkRow('下线', t >= SEG.s03[0] + 2.9, listY + 144 * U, seg(t, SEG.s03[0] + 2.6, SEG.s03[0] + 3.0));
+    if (t >= SEG.s04[0] && t < SEG.s05[0]) {
+      // charlotte reaction peek
+      guestInset('charlotte', 1);
+    }
+    if (t >= SEG.s05[0]) lowerThird('效率很高。', SEG.s05[0], t);
+  } else if (t < SEG.s09[0]) {
+    if (t < SEG.s08[0]) {
+      stagePortrait(who, t, 1);
+      caption(t < SEG.s07[0] ? '新地图探索了吗？' : '打开过。', H * 0.72, 1);
+    } else {
+      stagePortrait('paimon', t, 1);
+      guestInset('lumine', 0.95);
+      caption('真大 → 深渊', H * 0.72, 1);
+    }
+  } else if (t < SEG.s12[0]) {
+    if (t < SEG.s10[0]) {
+      stagePortrait('charlotte', t, 1);
+      caption('对「肝」怎么看？', H * 0.72, 1);
+    } else if (t < SEG.s11[0]) {
+      stagePortrait('zhongli', t, 1);
+      const lines = ['时间有价', '每日有价', '地图……可以稍后'];
+      const i = Math.min(2, Math.floor((t - SEG.s10[0]) / 1.85));
+      caption(lines[i], H * 0.72, 1);
+    } else {
+      stagePortrait('lumine', t, 1);
+      guestInset('zhongli', 0.9);
+      lowerThird('稍后 = 下辈子', SEG.s11[0], t);
+    }
+  } else {
+    stagePortrait('charlotte', t, 1);
+    caption('不是不爱了——', H * 0.72, 1);
+  }
+
+  if (t >= SEG.s03[0] && t < PUNCH) resinBar(t);
+}
+
+function drawAPunch(t) {
+  const enter = snap(seg(t, PUNCH - 0.08, PUNCH + 0.12));
+  if (enter <= 0) return;
+  const [sx, sy, sr] = shake(t, PUNCH, 12 * U, 0.35);
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.rotate(sr);
+
+  ctx.fillStyle = C.paper;
+  const wipe = lerp(0, H, enter);
+  ctx.fillRect(0, 0, W, wipe);
+  if (enter < 1) { ctx.restore(); return; }
+
+  // keep charlotte small on paper end card
+  drawPortrait(cast.charlotte, W * 0.08, H * 0.08, W * 0.38, H * 0.34, 1);
+  namePlate('charlotte', W * 0.1, H * 0.08 + H * 0.34 - 50 * U, 1);
+
+  ctx.fillStyle = 'rgba(22,19,15,0.1)';
+  const step = 16 * U;
+  for (let y = 0; y < H; y += step) {
+    for (let x = (Math.floor(y / step) % 2) * (step / 2); x < W; x += step) {
+      ctx.beginPath(); ctx.arc(x, y, 2 * U, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  const boom = spring(t - PUNCH, { freq: 2.6, damp: 0.55 });
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `900 ${88 * U}px ${FONT_DISP}`;
+  ctx.lineWidth = 12 * U;
+  ctx.strokeStyle = C.comicInk;
+  ctx.fillStyle = C.mag;
+  ctx.save();
+  ctx.translate(W / 2, H * 0.52);
+  ctx.scale(lerp(0.75, 1, boom), lerp(0.75, 1, boom));
+  ctx.strokeText('打卡上班', 0, 0);
+  ctx.fillText('打卡上班', 0, 0);
+  ctx.restore();
+
+  const sk = spring(t - PUNCH - 0.1, { freq: 3.4, damp: 0.5 });
+  ctx.save();
+  ctx.translate(W * 0.74, H * 0.62);
+  ctx.rotate(-0.18);
+  ctx.scale(sk, sk);
+  ctx.strokeStyle = C.mag; ctx.lineWidth = 5 * U;
+  rr(-88 * U, -34 * U, 176 * U, 68 * U, 8 * U); ctx.stroke();
+  ctx.fillStyle = C.mag;
+  ctx.font = `800 ${32 * U}px ${FONT}`;
+  ctx.fillText('已下班', 0, 0);
+  ctx.restore();
+
+  const endK = snap(seg(t, Math.max(PUNCH + 2.0, SEG.s12[1] - 8), Math.max(PUNCH + 2.5, SEG.s12[1] - 7.5)));
+  ctx.globalAlpha = Math.max(endK, t > SEG.s12[1] - 6 ? 1 : endK);
+  ctx.fillStyle = C.comicInk;
+  ctx.font = `800 ${30 * U}px ${FONT}`;
+  ctx.fillText('树脂未满 · 人已下班', W / 2, H * 0.78);
+  ctx.font = `700 ${22 * U}px ${FONT}`;
+  ctx.fillStyle = 'rgba(22,19,15,0.7)';
+  ctx.fillText('蒸汽鸟报 · 老登观察室', W / 2, H * 0.86);
+  ctx.restore();
+}
+
+window.DUR = DUR;
+window.render = t => {
+  ctx.save();
+  drawCBase(t);
+  drawAPunch(t);
+  ctx.restore();
+};
+
+await loadFonts([
+  `900 88px ${FONT_DISP}`,
+  `800 30px ${FONT}`,
+  `700 26px ${FONT}`,
+]);
+window.READY = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "source": {
+    "type": "user-audio",
+    "provenance": "user-provided",
+    "file": "audio/narration.wav",
+    "sha256": "f7e300be5d1ba784c534e51457dab8a880e841d7807fc390ad5bbb5e4b205967"
+  },
+  "alignment": "provided-timestamps",
+  "timingSource": {
+    "type": "user-timestamps",
+    "file": "audio/cast-timestamps.json",
+    "sha256": "3b205f6a22e1c91330e0478bae3f3af53b1ab160a3d59dc005f292b98ae33584"
+  },
+  "duration": 40.968,
+  "file": "audio/narration.wav",
+  "audioSha256": "f7e300be5d1ba784c534e51457dab8a880e841d7807fc390ad5bbb5e4b205967",
+  "segments": [
+    {
+      "id": "s01",
+      "text": "这里是蒸汽鸟报，我是夏洛蒂。今天我们专访一位——资深旅行者。",
+      "start": 0,
+      "end": 5.28
+    },
+    {
+      "id": "s02",
+      "text": "请问您每天上线做什么？",
+      "start": 5.4,
+      "end": 7.536
+    },
+    {
+      "id": "s03",
+      "text": "清委托。清树脂。下线。",
+      "start": 7.656,
+      "end": 11.328
+    },
+    {
+      "id": "s04",
+      "text": "就这？",
+      "start": 11.448,
+      "end": 12.432
+    },
+    {
+      "id": "s05",
+      "text": "对。效率很高。",
+      "start": 12.552,
+      "end": 14.832
+    },
+    {
+      "id": "s06",
+      "text": "新地图探索了吗？",
+      "start": 14.952,
+      "end": 16.608
+    },
+    {
+      "id": "s07",
+      "text": "打开过。",
+      "start": 16.728,
+      "end": 18.072
+    },
+    {
+      "id": "s08",
+      "text": "他站了两分钟，说了一句「真大」，然后去打深渊了。",
+      "start": 18.192,
+      "end": 21.528
+    },
+    {
+      "id": "s09",
+      "text": "那您对「肝」怎么看？",
+      "start": 21.648,
+      "end": 23.184
+    },
+    {
+      "id": "s10",
+      "text": "时间有价。每日有价。地图……可以稍后。",
+      "start": 23.304,
+      "end": 28.152
+    },
+    {
+      "id": "s11",
+      "text": "稍后的意思是，下辈子。",
+      "start": 28.272,
+      "end": 31.152
+    },
+    {
+      "id": "s12",
+      "text": "结论：老登的提瓦特，不是不爱了，是变成了——打卡上班。以上，蒸汽鸟报。我们明天见……如果你还没让树脂溢出的话。",
+      "start": 31.272,
+      "end": 40.848
+    }
+  ],
+  "missing": []
+}

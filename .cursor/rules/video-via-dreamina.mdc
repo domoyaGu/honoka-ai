@@ -1,20 +1,27 @@
 ---
-description: 生成视频默认走 Cursor GenerateVideo；即梦仅在用户点名或 Cursor 连续失败时用
+description: 图片和视频默认走 Cursor Grok（GenerateImage / GenerateVideo）；其他平台仅在用户点名或 Grok 连续失败且同意后使用
 alwaysApply: true
 ---
 
-# 视频生成默认走 Cursor
+# 图片与视频默认走 Grok
 
-用户约定（2026-11-20 修订）：**凡生成 / 重生成视频，默认使用 Cursor 内置 `GenerateVideo`（本对话视频模型）**。
+用户约定（2026-11-25）：**凡生成 / 重生成图片或视频，默认走 Cursor 内置 Grok**。
 
-即梦 `dreamina-canvas` **不要默认使用**（游戏角色 cos 等高还原 IP 成片易触发版权校验 20115）。仅当用户**明确点名即梦**，或 Cursor 视频**连续失败且用户同意改走即梦**时再用。
+| 产物 | 工具 |
+|------|------|
+| 图片 | `GenerateImage` |
+| 视频 | `GenerateVideo`（Grok Imagine） |
 
-## 执行要点（Cursor GenerateVideo）
+即梦、可灵、LibTV 及其他画布 **不要默认使用**。仅当用户**明确点名**某一家，或 Grok **连续失败且用户同意改道**时才换。
 
-1. 光脚 / 构图 / 动作对齐等硬要求写进 prompt；有定妆与关键帧时用 `image_path` / `last_frame_path` / `keyframes` / `reference_image_paths`。
-2. 成片落到项目约定路径（如 `原神/coser/output/`）。
-3. 若返回 Aborted / 空错误：短间隔重试 1～2 次；仍失败则如实报「中断」，不要默默改走即梦，除非用户同意。
+## 执行要点
 
-## 即梦例外流程
+1. 光脚、构图、动作、写实等硬要求写进 prompt。有参考图时用 `reference_image_paths`；视频还可加 `image_path` / `last_frame_path` / `keyframes`。
+2. 成片落到项目约定路径（如 `原神/coser/output/`、`原神/coser/芙宁娜/`）。
+3. 若返回 Aborted / 空错误：短间隔重试 1～2 次；仍失败则如实报「中断」，不要默默改走其他平台，除非用户同意。
 
-用户点名即梦时：读 `dreamina-canvas-cli` Skill → 画布 `webUrl` 先发 → 报价后等积分批准再跑。
+## 即梦例外
+
+用户点名即梦时：读对应即梦 Skill → 画布 `webUrl` 先发 → 报价后等积分批准再跑。
+
+**CLI 强制直连**：经 `scripts/jimeng-noproxy.ps1` 调用，禁止走本机代理（见 `.cursor/rules/jimeng-noproxy.mdc`）。

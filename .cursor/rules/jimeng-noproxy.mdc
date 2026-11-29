@@ -1,0 +1,14 @@
+---
+description: 即梦 jimeng-novel CLI 强制直连，禁止走代理
+alwaysApply: true
+---
+
+# 即梦 CLI 不走代理
+
+跑 `jimeng-novel` / 即梦画布 CLI 时：
+
+1. **必须**用 `scripts/jimeng-noproxy.ps1`（会清掉 `HTTP(S)_PROXY` 等再调用）。
+2. **禁止**在保留系统/仓内 Git 代理的环境下直接跑即梦（易踩 `127.0.0.1:7897`）。
+3. 细节见 `docs/jimeng-noproxy.md`。
+
+与 Git 约定相反：Git → `git-proxy.ps1`（默认代理）；即梦 → `jimeng-noproxy.ps1`（强制直连）。

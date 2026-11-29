@@ -37,6 +37,16 @@ TAG_NAME_TO_ID = {
     "架构": "6809640501776482317",
 }
 
+# 掘金「分类」≠ 标签；正式发布必须带合法 category_id（创作者中心常见值）
+CATEGORY_NAME_TO_ID = {
+    "前端": "6809637767543259144",
+    "后端": "6809637769959178254",
+    "人工智能": "6809637773935378440",
+    "AI": "6809637773935378440",
+    "开发工具": "6809637771511070734",
+    "代码人生": "6809637776260915208",
+}
+
 
 def load_env(path: Path) -> Dict[str, str]:
     if not path.exists():
@@ -57,6 +67,11 @@ def mask(s: str) -> str:
     if len(s) <= 8:
         return "***"
     return s[:4] + "…" + s[-4:]
+
+
+def strip_leading_h1(content: str) -> str:
+    """标题由 --title / 平台标题栏提供；正文再写 # 标题会显示两遍。"""
+    return re.sub(r"^\s*#\s+[^\n]+\n+", "", content, count=1)
 
 
 # ── 掘金 ─────────────────────────────────────────────
@@ -101,6 +116,14 @@ def resolve_tags(tags: List[str]) -> List[str]:
     return ids
 
 
+def resolve_category_id(tags: List[str]) -> str:
+    """正式发布需要分类；默认「人工智能」。"""
+    for t in tags:
+        if t in CATEGORY_NAME_TO_ID:
+            return CATEGORY_NAME_TO_ID[t]
+    return CATEGORY_NAME_TO_ID["人工智能"]
+
+
 def publish_juejin(
     env: Dict[str, str], title: str, content: str, brief: str, tags: List[str], draft: bool
 ) -> Dict[str, Any]:
@@ -108,9 +131,12 @@ def publish_juejin(
     if not cookie:
         return {"ok": False, "platform": "juejin", "error": "未配置 JUEJIN_COOKIE"}
 
-    tag_ids = resolve_tags(tags)
+    # 掘金目前限制：一篇文章最多 1 个标签
+    tag_ids = resolve_tags(tags)[:1]
+    if not tag_ids:
+        tag_ids = resolve_tags(["AI"])[:1]
     body = {
-        "category_id": "0",
+        "category_id": resolve_category_id(tags),
         "tag_ids": tag_ids,
         "link_url": "",
         "cover_image": "",
@@ -181,43 +207,35 @@ def _xml_value(val: Any) -> str:
     return f"<string>{text}</string>"
 
 
-def metaweblog_new_post(
+def _metaweblog_call(
     username: str,
     password: str,
     blog_id: str,
-    title: str,
-    description: str,
-    categories: List[str],
+    method: str,
+    struct: str,
     publish: bool,
+    post_id: Optional[str] = None,
 ) -> Dict[str, Any]:
-    url = f"https://rpc.cnblogs.com/metaweblog/{username}"
-    post = {
-        "title": title,
-        "description": description,
-        "categories": categories,
-    }
-    # Build params: blogid, user, pass, struct, publish
-    params_xml = []
-    for p in (blog_id, username, password, post, publish):
-        params_xml.append(f"<param><value>{_xml_value(p)}</value></param>")
-    # categories as array in struct — MetaWeblog expects categories as array of string
-    # Fix: description is markdown HTML/md; categories should be array
-    # Rebuild struct properly for categories
-    cat_items = "".join(f"<value><string>{c}</string></value>" for c in categories)
-    struct = f"""<struct>
-      <member><name>title</name><value><string><![CDATA[{title}]]></string></value></member>
-      <member><name>description</name><value><string><![CDATA[{description.replace(']]>', '')}]]></string></value></member>
-      <member><name>categories</name><value><array><data>{cat_items}</data></array></value></member>
-    </struct>"""
-    body = f"""<?xml version="1.0"?>
-<methodCall>
-  <methodName>metaWeblog.newPost</methodName>
-  <params>
+    # 路径段必须是博客名（非邮箱）；认证仍用 username/password
+    url = f"https://rpc.cnblogs.com/metaweblog/{blog_id}"
+    if method == "metaWeblog.editPost" and post_id:
+        params = f"""
+    <param><value><string>{post_id}</string></value></param>
+    <param><value><string>{username}</string></value></param>
+    <param><value><string><![CDATA[{password}]]></string></value></param>
+    <param><value>{struct}</value></param>
+    <param><value><boolean>{1 if publish else 0}</boolean></value></param>"""
+    else:
+        params = f"""
     <param><value><string>{blog_id}</string></value></param>
     <param><value><string>{username}</string></value></param>
     <param><value><string><![CDATA[{password}]]></string></value></param>
     <param><value>{struct}</value></param>
-    <param><value><boolean>{1 if publish else 0}</boolean></value></param>
+    <param><value><boolean>{1 if publish else 0}</boolean></value></param>"""
+    body = f"""<?xml version="1.0"?>
+<methodCall>
+  <methodName>{method}</methodName>
+  <params>{params}
   </params>
 </methodCall>"""
     req = urllib.request.Request(
@@ -230,38 +248,128 @@ def metaweblog_new_post(
         with urllib.request.urlopen(req, timeout=60) as resp:
             raw = resp.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as e:
-        return {"ok": False, "platform": "cnblogs", "error": f"HTTP {e.code}"}
+        detail = ""
+        try:
+            detail = e.read().decode("utf-8", errors="replace")[:200]
+        except Exception:  # noqa: BLE001
+            pass
+        hint = (
+            "；请确认已开启 MetaWeblog，且 CNBLOGS_BLOG_ID=博客 URL 名"
+            "（非 QQ 邮箱），密码优先用授权码"
+            if e.code >= 500
+            else ""
+        )
+        return {
+            "ok": False,
+            "platform": "cnblogs",
+            "error": f"HTTP {e.code}{hint}" + (f" | {detail}" if detail else ""),
+            "rpc_blog": blog_id,
+        }
     except Exception as e:  # noqa: BLE001
-        return {"ok": False, "platform": "cnblogs", "error": str(e)}
+        return {"ok": False, "platform": "cnblogs", "error": str(e), "rpc_blog": blog_id}
 
     if "<fault>" in raw:
-        # extract faultString if any
-        m = re.search(r"<string>(.*?)</string>", raw)
+        m = re.search(r"<name>faultString</name>\s*<value><string>(.*?)</string>", raw, re.S)
+        if not m:
+            m = re.search(r"<string>(.*?)</string>", raw)
         msg = m.group(1) if m else raw[:200]
-        return {"ok": False, "platform": "cnblogs", "error": msg}
+        return {"ok": False, "platform": "cnblogs", "error": msg, "rpc_blog": blog_id}
+
+    if method == "metaWeblog.editPost":
+        return {
+            "ok": True,
+            "platform": "cnblogs",
+            "post_id": post_id,
+            "url": f"https://www.cnblogs.com/{blog_id}/p/{post_id}.html" if post_id else None,
+            "mode": "updated",
+        }
 
     m = re.search(r"<string>(\d+)</string>", raw)
-    post_id = m.group(1) if m else None
-    link = f"https://www.cnblogs.com/{username}/p/{post_id}.html" if post_id else None
+    new_id = m.group(1) if m else None
+    link = f"https://www.cnblogs.com/{blog_id}/p/{new_id}.html" if new_id else None
     return {
         "ok": True,
         "platform": "cnblogs",
-        "post_id": post_id,
+        "post_id": new_id,
         "url": link,
         "mode": "published" if publish else "draft",
     }
 
 
+def metaweblog_new_post(
+    username: str,
+    password: str,
+    blog_id: str,
+    title: str,
+    description: str,
+    categories: List[str],
+    publish: bool,
+) -> Dict[str, Any]:
+    cat_items = "".join(f"<value><string>{c}</string></value>" for c in categories)
+    struct = f"""<struct>
+      <member><name>title</name><value><string><![CDATA[{title}]]></string></value></member>
+      <member><name>description</name><value><string><![CDATA[{description.replace(']]>', '')}]]></string></value></member>
+      <member><name>categories</name><value><array><data>{cat_items}</data></array></value></member>
+    </struct>"""
+    return _metaweblog_call(
+        username, password, blog_id, "metaWeblog.newPost", struct, publish
+    )
+
+
+def metaweblog_edit_post(
+    username: str,
+    password: str,
+    blog_id: str,
+    post_id: str,
+    title: str,
+    description: str,
+    categories: List[str],
+    publish: bool,
+) -> Dict[str, Any]:
+    cat_items = "".join(f"<value><string>{c}</string></value>" for c in categories)
+    struct = f"""<struct>
+      <member><name>title</name><value><string><![CDATA[{title}]]></string></value></member>
+      <member><name>description</name><value><string><![CDATA[{description.replace(']]>', '')}]]></string></value></member>
+      <member><name>categories</name><value><array><data>{cat_items}</data></array></value></member>
+    </struct>"""
+    return _metaweblog_call(
+        username,
+        password,
+        blog_id,
+        "metaWeblog.editPost",
+        struct,
+        publish,
+        post_id=post_id,
+    )
+
+
 def publish_cnblogs(
-    env: Dict[str, str], title: str, content: str, tags: List[str], draft: bool
+    env: Dict[str, str],
+    title: str,
+    content: str,
+    tags: List[str],
+    draft: bool,
+    post_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     user = env.get("CNBLOGS_USERNAME") or ""
     password = env.get("CNBLOGS_PASSWORD") or ""
-    blog_id = env.get("CNBLOGS_BLOG_ID") or user
+    # RPC 路径必须用博客园「博客名」（URL 里 cnblogs.com/{blog}），邮箱登录名不能当路径
+    blog_id = (env.get("CNBLOGS_BLOG_ID") or "").strip()
+    if not blog_id:
+        blog_id = user.split("@")[0] if "@" in user else user
     if not user or not password:
         return {"ok": False, "platform": "cnblogs", "error": "未配置 CNBLOGS_USERNAME/PASSWORD"}
+    # 博客园 Markdown 需带 [Markdown] 分类，否则可能按 HTML 处理
+    cats = ["[Markdown]", "[发布]"]
+    for t in tags:
+        if t and t not in cats:
+            cats.append(t)
+    if post_id:
+        return metaweblog_edit_post(
+            user, password, blog_id, post_id, title, content, cats[:5], publish=not draft
+        )
     return metaweblog_new_post(
-        user, password, blog_id, title, content, tags or ["随笔"], publish=not draft
+        user, password, blog_id, title, content, cats[:5], publish=not draft
     )
 
 
@@ -281,6 +389,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         action="store_true",
         help="正式公开（默认只建草稿）",
     )
+    p.add_argument(
+        "--cnblogs-post-id",
+        default="",
+        help="已有博客园文章 id 时走 editPost，避免重复发文",
+    )
     args = p.parse_args(argv)
 
     draft = not args.publish
@@ -291,7 +404,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(json.dumps({"ok": False, "error": str(e)}, ensure_ascii=False))
         return 1
 
-    content = Path(args.file).read_text(encoding="utf-8")
+    # 去掉文首 # 标题，避免与平台标题栏重复
+    content = strip_leading_h1(Path(args.file).read_text(encoding="utf-8"))
     brief = args.brief or re.sub(r"[#>*`\[\]]", "", content)[:100].strip()
     tags = [t.strip() for t in args.tags.split(",") if t.strip()]
     platforms = [x.strip().lower() for x in args.platforms.split(",") if x.strip()]
@@ -307,7 +421,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         if plat == "juejin":
             results.append(publish_juejin(env, args.title, content, brief, tags, draft))
         elif plat in ("cnblogs", "cnblog"):
-            results.append(publish_cnblogs(env, args.title, content, tags, draft))
+            results.append(
+                publish_cnblogs(
+                    env,
+                    args.title,
+                    content,
+                    tags,
+                    draft,
+                    post_id=args.cnblogs_post_id or None,
+                )
+            )
         else:
             results.append({"ok": False, "platform": plat, "error": "不支持的平台"})
 

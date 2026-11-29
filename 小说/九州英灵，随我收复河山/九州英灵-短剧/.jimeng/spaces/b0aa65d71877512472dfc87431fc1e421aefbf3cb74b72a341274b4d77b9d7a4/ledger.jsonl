@@ -1,0 +1,12 @@
+{"at":"2026-11-16T19:43:51+08:00","runId":"60008b8e-5190-47fd-a3ed-dde584f10ab6","key":"cast/陆铭.默认","nodeId":"14447344189196","command":"node run","deducted":8}
+{"at":"2026-11-16T19:43:51+08:00","runId":"28286d0d-1fbe-42d8-b2e5-1fcb6874773a","key":"cast/陆晚.默认","nodeId":"14447243605516","command":"node run","deducted":8}
+{"at":"2026-11-16T19:43:51+08:00","runId":"1b9ece6a-b374-4ec0-b043-ba8be613da27","key":"cast/周楚.默认","nodeId":"14447350422796","command":"node run","deducted":8}
+{"at":"2026-11-16T19:43:51+08:00","runId":"7c75e4fe-55b8-4b4c-ac1d-62a1d8ac0040","key":"cast/周公.默认","nodeId":"14447276663052","command":"node run","deducted":8}
+{"at":"2026-11-16T19:43:51+08:00","runId":"1b38761f-9e41-4634-8d7c-70ef8093555e","key":"cast/滨江药店.日","nodeId":"14447276663308","command":"node run","deducted":8}
+{"at":"2026-11-16T19:50:21+08:00","runId":"d814b24e-4a4d-47f6-ae87-ff8abc994741","key":"cast/周公.默认","nodeId":"14447276663052","command":"node run","deducted":8}
+{"at":"2026-11-16T19:57:32+08:00","runId":"9dfc43b9-0ef6-4974-a64c-0009a31b2510","key":"cast/滨江药店.日·主机位","nodeId":"14448597133580","command":"node run","deducted":8}
+{"at":"2026-11-16T20:02:15+08:00","runId":"f1b89033-3af4-42a5-8626-f44df5ae637c","key":"E01/S01","nodeId":"14448270201356","command":"node run","deducted":152}
+{"at":"2026-11-16T20:02:15+08:00","runId":"5add0de9-38b9-4373-97d9-7ef348fe2988","key":"E01/S02","nodeId":"14448671096076","command":"node run","deducted":152}
+{"at":"2026-11-16T20:10:24+08:00","runId":"65e7b90a-9123-45e6-8123-abe4cb76de06","key":"E00/S01","nodeId":"14448712635660","command":"node run","deducted":152}
+{"at":"2026-11-16T20:10:24+08:00","runId":"bfa49be0-8f41-4788-96b5-ef496569ace2","key":"E00/S02","nodeId":"14449176193548","command":"node run","deducted":152}
+{"at":"2026-11-16T20:10:24+08:00","runId":"9196e3f8-8972-4244-bbca-ba33ac020dfa","key":"E00/S03","nodeId":"14449196732172","command":"node run","deducted":152}

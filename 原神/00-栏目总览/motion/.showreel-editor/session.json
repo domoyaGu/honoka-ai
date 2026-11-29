@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "sourceSignature": "a292a65bc4705c8fd96cf1aa3878daea1d90367de503947e8b2713111f2920b9",
+  "tracks": [
+    {
+      "id": "voice",
+      "kind": "voice",
+      "name": "口播",
+      "file": "audio/narration.wav",
+      "sourceDuration": 40.968,
+      "gain": 1,
+      "mute": false,
+      "clips": [
+        {
+          "id": "voice-1",
+          "start": 0,
+          "in": 0,
+          "duration": 40.968,
+          "gain": 1,
+          "fadeIn": 0,
+          "fadeOut": 0
+        }
+      ]
+    },
+    {
+      "id": "bgm",
+      "kind": "bgm",
+      "name": "背景音乐",
+      "file": "audio/music.wav",
+      "sourceDuration": 41.6,
+      "gain": 0.28,
+      "mute": false,
+      "clips": [
+        {
+          "id": "bgm-1",
+          "start": 0,
+          "in": 0,
+          "duration": 41.6,
+          "gain": 1,
+          "fadeIn": 0,
+          "fadeOut": 0
+        }
+      ]
+    }
+  ]
+}

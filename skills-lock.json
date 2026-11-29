@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "skills": {
+    "motion-showreel": {
+      "source": "ConardLi/garden-skills",
+      "commit": "f2d7adeaf53dcce3d0eb19cbffe8c04f4c636c2a",
+      "sourceType": "github",
+      "skillPath": "skills/motion-showreel/SKILL.md",
+      "computedHash": "85f3a49486c095794c3463103e944df0368a7b1c6721fcd9038d7dc9670929ac",
+      "installMode": "copy"
+    }
+  }
+}

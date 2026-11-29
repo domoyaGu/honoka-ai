@@ -31,6 +31,7 @@
 - 写/改 `小说/**`：跟 `.cursor/rules/living-prose-novel.mdc` + `living-prose-novel` skill；**落盘前自检**，用户无需每次催。
 - 写/改 `小说/九州英灵，随我收复河山/**`：叠 `九州英灵-设定词` + `.cursor/rules/九州英灵-正文.mdc`（禁废话不禁篇幅、章数不限、单线为主侧线按需、禁对标梗名）。
 - 通读/查逻辑漏洞（剧情·设定·情感·开头结局）：跟 `novel-logic-audit` skill（全书→卷→章三遍，只查不改）；与改文笔 skill 分开。
+- 本仓蓝烟缅因猫 **AI/3D 形象**（猫子柒田园风）：先读 `.cursor/skills/maine-coon-ai-cat-style/SKILL.md`；规则见 `.cursor/rules/maine-coon-ai-cat-style.mdc`。
 
 ## 注释约定
 
@@ -43,3 +44,9 @@
 ## 合入
 
 短分支 → PR → `main`；提交说明含中文。
+
+## Git 网络
+
+本仓 **Git 默认走代理**（`http://127.0.0.1:7897`），不通才直连。拉/推用 `scripts/git-proxy.ps1`；见 `docs/git-proxy.md`、`.cursor/rules/git-proxy.mdc`。
+
+**即梦 CLI 相反：必须直连、不走代理。** 一律用 `scripts/jimeng-noproxy.ps1`；见 `docs/jimeng-noproxy.md`、`.cursor/rules/jimeng-noproxy.mdc`。

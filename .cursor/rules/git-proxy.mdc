@@ -1,0 +1,13 @@
+---
+description: 本仓 Git 默认走代理，不通才直连
+alwaysApply: true
+---
+
+# Git 代理（强制）
+
+本仓拉/推/fetch 代码时：
+
+1. **优先**用 `scripts/git-proxy.ps1`（默认 `http://127.0.0.1:7897`，可用 `HONOKA_GIT_PROXY` 覆盖）。
+2. 脚本已实现：代理端口通 → HTTPS + proxy；不通或代理失败 → 直连重试。
+3. **禁止**对 `git@github.com` SSH 裸跑无超时的 `git pull`/`git fetch`（易挂死）。
+4. 细节见 `docs/git-proxy.md`。

@@ -31,6 +31,9 @@ honoka/
 │   ├── templates/
 │   ├── references/
 │   └── out/
+├── scripts/
+│   ├── git-proxy.ps1     # Git：默认代理，不通直连
+│   └── jimeng-noproxy.ps1 # 即梦 CLI：强制直连不走代理
 ├── AGENTS.md
 ├── ROADMAP.md            # 【现行唯一计划：第 1/2/3 跳】
 ├── STRUCTURE.md
@@ -38,6 +41,7 @@ honoka/
 ├── .env.example
 └── .gitignore
 ```
+
 
 
 ## 启动
