@@ -1,0 +1,48 @@
+画风锁定。以后这个文件夹里的图和视频都用下面的固定段。不要改成写实 coser，不要改成游戏实机截图。
+
+出片：16:9。有参考图时 720p。一次一段。参考图在提示里写成 <IMAGE_0>、<IMAGE_1>。画面里不要字、不要标志、不要字幕、不要游戏界面。
+
+工作顺序（每集都按这个，不要跳过）：
+
+1. 先出角色设计。用「角色设计固定段」。每人一张全身正面，浅色底，不放场景，不放字。文件放进该集目录的「角色」。
+2. 再出场景设计。用「场景设计固定段」。空镜，不放人，不放字。文件放进该集目录的「场景」。
+3. 最后做动画。白天或夜晚固定段原样照抄，只改「本段镜头」四行。参考图角色在前、场景在后。角色外形以设计图为准，场景以空镜为准，不要另画一套。
+
+角色设计固定段（原样照抄，只改人物外形）：
+
+Character design sheet, full body, front view, standing still. Painted Japanese anime concept film, soft cel on a plain warm off-white background, not a 3D game screenshot and not live action. Feet visible. Light wind in hair and cloth. No scenery, no text, no logo, no watermark.
+
+场景设计固定段（原样照抄，只改地点）：
+
+Empty background painting, no people. Painted Japanese anime concept film, richly painted, not a 3D game screenshot and not a photograph. 16:9. No characters, no text, no logo, no watermark.
+
+白天固定段（原样照抄）：
+
+Painted Japanese anime concept film, the look of a hand-painted animation trailer. Soft cel characters on a richly painted background, not a 3D game screenshot and not live action. 16:9. Clear cyan-blue sky, huge soft white cumulus clouds, faint sunbeams. Vivid green grass with visible blades in the foreground and scattered small yellow, pink, and white wildflowers. Pale broken stone: mossy arches, snapped columns, cliff faces. Floating islands have flat grassy tops and rocky undersides. Wind is always visible in hair, cloth, and grass. Camera is slow and steady, a gentle rise or pullback, no handheld shake, no whip pan, no fast cuts. No text, no logo, no subtitles, no game UI.
+
+夜晚固定段（夜戏才换上这一段，其余照旧）：
+
+Painted Japanese anime concept film at night, the same hand-painted trailer look. Deep blue sky packed with stars, soft cyan clouds. A dark forest with tall trunks, cyan godrays, a small pool of green light on the ground, and tiny glowing eyes in the undergrowth. Wind moves leaves. Camera is slow and steady. No text, no logo, no subtitles, no game UI.
+
+本段镜头（每次只写这四行）：
+
+Who:
+Where:
+Action:
+Camera:
+
+人物外形要写具体，不要只写名字。两人站着时脚在草里，风吹头发和衣摆。已有设计图的，动画里用设计图，不要改服装。
+
+开场（01_开场动画）已定：
+
+哥哥：金色短发，一条长侧辫搭在肩上，金眼。黑金短袖上衣露出一截腰，白围巾两端有金纹，黑金长裤和靴，黑色露指手套。设计图：角色/哥哥.jpg。
+妹妹：金色长发，左耳边一朵小白花，金眼。白金连衣裙，淡蓝镶边，白色离袖，黑色露指手套，白靴。设计图还没有，补上之前动画里的妹妹只按这句。
+陌生的神：银色长发，金眼。白长裙，红腰带，黑金护臂。右手一支红色长柄武器，头是四角红晶星。设计图：角色/陌生的神.jpg。
+场景：夜空星海，脚下是云海，断裂的白石柱和拱门从云里伸出来。空镜：场景/云海白柱.jpg。不要草地，不要浮岛。
+
+开场本段镜头：
+
+Who: 哥哥用角色/哥哥.jpg，陌生的神用角色/陌生的神.jpg，妹妹按上面那句文字
+Where: 场景/云海白柱.jpg
+Action: 神举起红色四角武器，暗红方块合拢封住哥哥，哥哥伸手去抓，妹妹被金光往后拖
+Camera: 缓慢后拉
