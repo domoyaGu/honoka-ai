@@ -34,6 +34,9 @@ public class HonokaProperties {
   /** hybrid 时向量权重 0～1 */
   private double ragVectorWeight = 0.45;
 
+  /** 本地 stock-signal Flask 基址（Agent 白名单工具代理） */
+  private String stockSignalBaseUrl = "http://127.0.0.1:8765";
+
   public String getUploadsDir() {
     return uploadsDir;
   }
@@ -96,5 +99,13 @@ public class HonokaProperties {
 
   public void setRagVectorWeight(double ragVectorWeight) {
     this.ragVectorWeight = ragVectorWeight;
+  }
+
+  public String getStockSignalBaseUrl() {
+    return stockSignalBaseUrl;
+  }
+
+  public void setStockSignalBaseUrl(String stockSignalBaseUrl) {
+    this.stockSignalBaseUrl = stockSignalBaseUrl;
   }
 }

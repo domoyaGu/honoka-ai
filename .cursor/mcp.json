@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "fanqie-writer": {
+      "command": "node",
+      "args": ["E:\\git\\honoka-lite\\tools\\fanqie-writer-mcp\\server.js"],
+      "env": {
+        "MCP_REV": "add-volume-1"
+      }
+    },
+    "kling": {
+      "type": "http",
+      "url": "https://klingai.com/mcp"
+    }
+  }
+}

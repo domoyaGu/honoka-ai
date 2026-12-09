@@ -1,10 +1,9 @@
 package com.honoka.api.rag;
 
 /**
- * 混合检索：关键词打分 + 字符 n-gram「伪向量」余弦相似度
+ * 混合检索：关键词 + 稠密向量余弦（有真 Embedding 用真向量，否则 n-gram 占位）
  *
- * 岗位常要求向量库（Milvus 等）。本仓先用零依赖的本地向量近似，
- * 讲清 Embedding → 向量库 → 混合检索形状；真向量见 docs/rag.md / docs/job-gap-checklist.md。
+ * 第 2 跳：真 Embedding 缓存于 data/index/embeddings.json；形状不变，可换 Milvus。
  */
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -20,10 +19,18 @@ public final class HybridRetriever {
 
   /**
    * @param mode keyword | vector | hybrid
-   * @param vectorWeight hybrid 时向量权重 0～1（默认 0.45）
+   * @param vectorWeight hybrid 时向量权重 0～1
+   * @param queryDense 查询真向量；null 则回退 n-gram
+   * @param chunkDense chunkId → 真向量；空则回退 n-gram
    */
   public List<KeywordRetriever.ScoredChunk> retrieve(
-      List<ChunkRecord> corpus, String query, int topK, String mode, double vectorWeight) {
+      List<ChunkRecord> corpus,
+      String query,
+      int topK,
+      String mode,
+      double vectorWeight,
+      float[] queryDense,
+      Map<String, float[]> chunkDense) {
     if (corpus == null || corpus.isEmpty() || query == null || query.isBlank()) {
       return List.of();
     }
@@ -34,12 +41,19 @@ public final class HybridRetriever {
       return keyword.retrieve(corpus, query, k);
     }
 
-    Map<String, Double> qVec = bagOfNgrams(query, 2);
-    if (qVec.isEmpty()) {
+    boolean useDense =
+        queryDense != null
+            && queryDense.length > 0
+            && chunkDense != null
+            && !chunkDense.isEmpty();
+
+    Map<String, Double> qNgram = useDense ? Map.of() : bagOfNgrams(query, 2);
+    if (!useDense && qNgram.isEmpty()) {
       return keyword.retrieve(corpus, query, k);
     }
 
-    List<KeywordRetriever.ScoredChunk> keywordHits = keyword.retrieve(corpus, query, Math.max(k * 3, 12));
+    List<KeywordRetriever.ScoredChunk> keywordHits =
+        keyword.retrieve(corpus, query, Math.max(k * 3, 12));
     Map<String, Double> kwScores = new HashMap<>();
     double maxKw = 1e-9;
     for (KeywordRetriever.ScoredChunk h : keywordHits) {
@@ -54,11 +68,19 @@ public final class HybridRetriever {
 
     List<KeywordRetriever.ScoredChunk> scored = new ArrayList<>();
     for (ChunkRecord chunk : corpus) {
-      Map<String, Double> cVec = bagOfNgrams(chunk.text(), 2);
-      double cos = cosine(qVec, cVec);
+      double cos;
+      if (useDense) {
+        float[] cVec = chunkDense.get(chunk.id());
+        cos = cVec == null ? 0 : cosineDense(queryDense, cVec);
+      } else {
+        cos = cosine(qNgram, bagOfNgrams(chunk.text(), 2));
+      }
       double kw = kwScores.getOrDefault(chunk.id(), 0.0) / maxKw;
       double hybrid = (1.0 - w) * kw + w * cos;
-      if (hybrid > 0.02 || cos > 0.08) {
+      // 真向量阈值略抬高：稠密余弦常在 0.2～0.8
+      double minHybrid = useDense ? 0.05 : 0.02;
+      double minCos = useDense ? 0.15 : 0.08;
+      if (hybrid > minHybrid || cos > minCos) {
         scored.add(new KeywordRetriever.ScoredChunk(chunk, hybrid));
       }
     }
@@ -72,7 +94,13 @@ public final class HybridRetriever {
     return scored.subList(0, k);
   }
 
-  /** 字符 n-gram TF 袋（中英混排都可用，演示「向量检索」概念） */
+  /** 兼容旧调用：无真向量 → n-gram */
+  public List<KeywordRetriever.ScoredChunk> retrieve(
+      List<ChunkRecord> corpus, String query, int topK, String mode, double vectorWeight) {
+    return retrieve(corpus, query, topK, mode, vectorWeight, null, null);
+  }
+
+  /** 字符 n-gram TF 袋（无 Key / 未建向量时的占位） */
   static Map<String, Double> bagOfNgrams(String text, int n) {
     Map<String, Double> bag = new HashMap<>();
     if (text == null || text.isBlank() || n < 1) {
@@ -114,7 +142,26 @@ public final class HybridRetriever {
     return dot / (Math.sqrt(na) * Math.sqrt(nb));
   }
 
-  /** 暴露给调试：当前查询的 token 集合 */
+  static double cosineDense(float[] a, float[] b) {
+    if (a == null || b == null || a.length == 0 || a.length != b.length) {
+      return 0;
+    }
+    double dot = 0;
+    double na = 0;
+    double nb = 0;
+    for (int i = 0; i < a.length; i++) {
+      double av = a[i];
+      double bv = b[i];
+      dot += av * bv;
+      na += av * av;
+      nb += bv * bv;
+    }
+    if (na <= 0 || nb <= 0) {
+      return 0;
+    }
+    return dot / (Math.sqrt(na) * Math.sqrt(nb));
+  }
+
   public Set<String> debugTokens(String query) {
     return KeywordRetriever.tokenize(query);
   }

@@ -6,8 +6,9 @@
 | 缺口（JD 常见） | 状态 | 本仓落点 |
 |-----------------|------|----------|
 | 关键词 RAG + 引用 + SSE | ✅ | `docs/rag.md`，对话 RAG 模式 |
-| 向量 / 混合检索概念 | ✅ 本地 n-gram 伪向量 + hybrid | `HybridRetriever`；`GET /rag/search?mode=` |
-| 真 Embedding + Milvus | 📝 笔记 | 下文 §Milvus；接真模型时再换 |
+| 向量 / 混合检索概念 | ✅ hybrid（真向量或 n-gram 回退） | `HybridRetriever`；`GET /rag/search?mode=` |
+| 真 Embedding | ✅ OpenAI 兼容 `/embeddings` + 本地 JSON | `EmbeddingStore`；`POST /rag/rebuild` |
+| 真向量库 Milvus | 📝 笔记 | 下文 §Milvus；形状已对齐，换存储即可 |
 | Agent / Tool Calling | ✅ Mock 编排 | `AgentOrchestrator`，对话 **Agent** 模式 |
 | LangChain / LangGraph | ✅ Python lab 形状 | `apps/py-labs/` |
 | Dify / 低代码 Agent | 📝 | `docs/agent-playbook.md` §产品选型 |
@@ -21,10 +22,10 @@
 
 ## Milvus / 真向量（口述 + 下一步）
 
-1. Embedding：调用 OpenAI `embeddings` 或本地 bge；密钥只放服务端 `.env`。  
-2. 写入：chunk 文本 → vector → Milvus collection（或 PGVector）。  
-3. 检索：ANN Top-K →（可选）关键词混合 → rerank → 同现有 `Citation` 结构。  
-4. 本仓当前用 **字符 n-gram 余弦** 占位同一接口形状（`mode=vector|hybrid`），换真向量时主要改 `HybridRetriever` 实现。
+1. Embedding：已接 OpenAI 兼容 `/embeddings`（`OPENAI_EMBEDDING_MODEL`）；密钥只放 `.env`。  
+2. 本仓向量先落 `data/index/embeddings.json`；换 Milvus / PGVector 只换存储。  
+3. 检索：ANN Top-K →（可选）关键词混合 → rerank → 同现有 `Citation`。  
+4. 无 Key 时仍用 **n-gram** 回退同一 `mode=vector|hybrid`。
 
 ## 建议投递话术（8 年前端 → AI 全栈）
 

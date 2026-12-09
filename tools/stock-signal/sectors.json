@@ -1,0 +1,513 @@
+{
+  "month": "2026-11",
+  "mode": "flat",
+  "thesis": "扁平 v7：不看大盘门禁；强势个股（A/B+指标+观察）可直接买；大盘仅软调仓位。",
+  "sectors": [
+    {
+      "id": "baijiu",
+      "name": "白酒",
+      "board": "BK1575",
+      "month_role": "观察",
+      "leaders": [
+        "600519",
+        "000858"
+      ],
+      "notes": "白酒Ⅲ"
+    },
+    {
+      "id": "beer",
+      "name": "啤酒",
+      "board": "BK1577",
+      "month_role": "观察",
+      "leaders": [
+        "600600",
+        "000729"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "bank",
+      "name": "银行",
+      "board": "BK1283",
+      "month_role": "观察",
+      "leaders": [
+        "601398",
+        "600036"
+      ],
+      "notes": "银行行业"
+    },
+    {
+      "id": "broker",
+      "name": "证券",
+      "board": "BK0473",
+      "month_role": "观察",
+      "leaders": [
+        "300059",
+        "600030"
+      ],
+      "notes": "证券Ⅱ"
+    },
+    {
+      "id": "insurance",
+      "name": "保险",
+      "board": "BK0474",
+      "month_role": "观察",
+      "leaders": [
+        "601318",
+        "601601"
+      ],
+      "notes": "保险Ⅱ"
+    },
+    {
+      "id": "realty",
+      "name": "房地产",
+      "board": "BK0451",
+      "month_role": "观察",
+      "leaders": [
+        "600246",
+        "600048"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "steel",
+      "name": "钢铁",
+      "board": "BK0479",
+      "month_role": "观察",
+      "leaders": [
+        "600019",
+        "600010"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "nonferrous",
+      "name": "有色金属",
+      "board": "BK0478",
+      "month_role": "观察",
+      "leaders": [
+        "002428",
+        "002149"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "gold",
+      "name": "黄金",
+      "board": "BK1617",
+      "month_role": "观察",
+      "leaders": [
+        "600988",
+        "600489"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "rare_earth",
+      "name": "稀土",
+      "board": "BK1626",
+      "month_role": "观察",
+      "leaders": [
+        "600111",
+        "600259"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "coal",
+      "name": "煤炭",
+      "board": "BK0437",
+      "month_role": "观察",
+      "leaders": [
+        "601088",
+        "600408"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "oil",
+      "name": "石油石化",
+      "board": "BK0464",
+      "month_role": "观察",
+      "leaders": [
+        "601857",
+        "600938"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "power",
+      "name": "电力",
+      "board": "BK0428",
+      "month_role": "观察",
+      "leaders": [
+        "002310",
+        "600900"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "auto",
+      "name": "汽车整车",
+      "board": "BK0481",
+      "month_role": "观察",
+      "leaders": [
+        "000678",
+        "601689"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "nev",
+      "name": "新能源汽车",
+      "board": "BK0493",
+      "month_role": "观察",
+      "leaders": [
+        "300750",
+        "300274"
+      ],
+      "notes": "概念/行业以接口为准"
+    },
+    {
+      "id": "battery",
+      "name": "电池",
+      "board": "BK1033",
+      "month_role": "观察",
+      "leaders": [
+        "300750",
+        "301511"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "solar",
+      "name": "光伏设备",
+      "board": "BK1031",
+      "month_role": "观察",
+      "leaders": [
+        "300274",
+        "300751"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "wind",
+      "name": "风电设备",
+      "board": "BK1032",
+      "month_role": "观察",
+      "leaders": [
+        "002487",
+        "002202"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "pharma",
+      "name": "化学制药",
+      "board": "BK0465",
+      "month_role": "观察",
+      "leaders": [
+        "300006",
+        "600276"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "tcm",
+      "name": "中药",
+      "board": "BK1040",
+      "month_role": "观察",
+      "leaders": [
+        "002275",
+        "600436"
+      ],
+      "notes": "中药Ⅱ"
+    },
+    {
+      "id": "food",
+      "name": "食品饮料",
+      "board": "BK0438",
+      "month_role": "观察",
+      "leaders": [
+        "600519",
+        "000858"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "appliance",
+      "name": "家电",
+      "board": "BK0456",
+      "month_role": "观察",
+      "leaders": [
+        "002050",
+        "600261"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "retail",
+      "name": "零售",
+      "board": "BK0482",
+      "month_role": "观察",
+      "leaders": [
+        "600838",
+        "601086"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "travel",
+      "name": "旅游酒店",
+      "board": "BK0485",
+      "month_role": "观察",
+      "leaders": [
+        "601888",
+        "000888"
+      ],
+      "notes": "概念"
+    },
+    {
+      "id": "airline",
+      "name": "航空机场",
+      "board": "BK0420",
+      "month_role": "观察",
+      "leaders": [
+        "600029",
+        "600115"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "port",
+      "name": "港口",
+      "board": "BK1481",
+      "month_role": "观察",
+      "leaders": [
+        "600018",
+        "601000"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "cement",
+      "name": "水泥",
+      "board": "BK0424",
+      "month_role": "观察",
+      "leaders": [
+        "600802",
+        "600585"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "construction",
+      "name": "建筑装饰",
+      "board": "BK1209",
+      "month_role": "观察",
+      "leaders": [
+        "600667",
+        "002081"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "agri",
+      "name": "农业综合",
+      "board": "BK0433",
+      "month_role": "观察",
+      "leaders": [
+        "002086",
+        "600127"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "software",
+      "name": "软件开发",
+      "board": "BK0737",
+      "month_role": "观察",
+      "leaders": [
+        "688507",
+        "300033"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "computer",
+      "name": "计算机设备",
+      "board": "BK0735",
+      "month_role": "观察",
+      "leaders": [
+        "000977",
+        "001339"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "telecom",
+      "name": "通信设备",
+      "board": "BK0448",
+      "month_role": "观察",
+      "leaders": [
+        "300308",
+        "300502"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "electronics",
+      "name": "电子元件",
+      "board": "BK0459",
+      "month_role": "观察",
+      "leaders": [
+        "002384",
+        "600183"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "semi",
+      "name": "半导体",
+      "board": "BK0917",
+      "month_role": "观察",
+      "leaders": [
+        "688825",
+        "603986"
+      ],
+      "notes": "概念"
+    },
+    {
+      "id": "pcb",
+      "name": "PCB",
+      "board": "BK0877",
+      "month_role": "观察",
+      "leaders": [
+        "002384",
+        "600183"
+      ],
+      "notes": "概念"
+    },
+    {
+      "id": "cpo",
+      "name": "CPO/光模块",
+      "board": "BK1128",
+      "month_role": "观察",
+      "leaders": [
+        "300308",
+        "300502"
+      ],
+      "notes": "概念"
+    },
+    {
+      "id": "liquid_cool",
+      "name": "液冷服务器",
+      "board": "BK1138",
+      "month_role": "观察",
+      "leaders": [
+        "600487",
+        "601138"
+      ],
+      "notes": "概念"
+    },
+    {
+      "id": "compute",
+      "name": "算力概念",
+      "board": "BK1134",
+      "month_role": "观察",
+      "leaders": [
+        "300308",
+        "300502"
+      ],
+      "notes": "概念"
+    },
+    {
+      "id": "defense",
+      "name": "军工",
+      "board": "BK0490",
+      "month_role": "观察",
+      "leaders": [
+        "002428",
+        "002149"
+      ],
+      "notes": "概念"
+    },
+    {
+      "id": "aerospace",
+      "name": "商业航天",
+      "board": "BK0963",
+      "month_role": "观察",
+      "leaders": [
+        "002428",
+        "300136"
+      ],
+      "notes": "概念"
+    },
+    {
+      "id": "ship",
+      "name": "船舶制造",
+      "board": "BK0729",
+      "month_role": "观察",
+      "leaders": [
+        "600150",
+        "002487"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "chemical",
+      "name": "化学原料",
+      "board": "BK0538",
+      "month_role": "观察",
+      "leaders": [
+        "600309",
+        "002827"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "paper",
+      "name": "造纸",
+      "board": "BK1267",
+      "month_role": "观察",
+      "leaders": [
+        "600103",
+        "600793"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "media",
+      "name": "传媒",
+      "board": "BK0486",
+      "month_role": "观察",
+      "leaders": [
+        "300413",
+        "300364"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "game",
+      "name": "游戏",
+      "board": "BK1046",
+      "month_role": "观察",
+      "leaders": [
+        "600715",
+        "002602"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "internet",
+      "name": "互联网电商",
+      "board": "BK1268",
+      "month_role": "观察",
+      "leaders": [
+        "002315",
+        "002640"
+      ],
+      "notes": ""
+    }
+  ]
+}

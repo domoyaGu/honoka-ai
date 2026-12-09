@@ -22,6 +22,10 @@ pip install -r requirements.txt
 
 ```bash
 python agent_rag_lab.py "Honoka 的后端推荐用哪个？"
+
+# 黄金问评测（第 2 跳）：对照 fixtures/golden-questions.json
+python eval_rag.py
+# 或仓库根：npm run eval:rag
 ```
 
 环境变量：

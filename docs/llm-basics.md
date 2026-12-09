@@ -29,14 +29,26 @@
 - 用户提示：问题；RAG 时把检索上下文放系统或独立块。  
 - 防注入：工具结果与用户输入分区；不可信内容勿当指令。
 
+## 本仓真流式（第 2 跳）
+
+| 路径 | 作用 |
+|------|------|
+| `POST /chat/stream` | 真模型纯对话 |
+| `POST /chat/rag-stream` | 检索拼 Prompt → 真模型 |
+| `POST /chat/*-mock-stream` | 无 Key 时对照 |
+| `GET /chat/llm-status` | 是否已配 Key（不回密钥） |
+
+配置：仓库根 `.env` 的 `OPENAI_API_BASE` / `OPENAI_API_KEY` / `OPENAI_MODEL` / `OPENAI_EMBEDDING_MODEL`（见 `.env.example`）。启动时 `DotEnvLoader` 读入。  
+重建索引：`POST /rag/rebuild` 会批量调 `/embeddings`，落盘 `data/index/embeddings.json`。
+
 ## 流式与 Abort
 
 ```
 fetch → getReader → data: chunk → UI 追加
-停止 → AbortController.abort → 后端停推
+停止 → AbortController.abort → SseEmitter 关闭 → cancelled 停读上游 LLM
 ```
 
-见 `useMockChatStream.ts` 与 Java `SseEmitter`。
+见 `useMockChatStream.ts`、`OpenAiCompatClient`、`ChatController`。
 
 ## 成本与安全
 

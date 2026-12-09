@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>板块与买入点</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --panel: #1a222c;
+      --line: #2a3544;
+      --text: #e7eef7;
+      --muted: #8b9bb0;
+      --buy: #3dd68c;
+      --wait: #e6b84d;
+      --no: #f07178;
+      --accent: #5b9fd4;
+      --main: #6ec8ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(1200px 600px at 10% -10%, #1c2a3a 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      padding: 20px 24px 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    h1 { font-size: 1.35rem; margin: 0; font-weight: 650; letter-spacing: 0.02em; }
+    .sub { color: var(--muted); font-size: 0.85rem; }
+    .tabs {
+      margin: 8px 24px 0;
+      display: flex;
+      gap: 8px;
+    }
+    .tabs button {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font: inherit;
+    }
+    .tabs button.active {
+      background: var(--accent);
+      color: #061018;
+      border-color: transparent;
+      font-weight: 650;
+    }
+    .rules {
+      margin: 12px 24px 16px;
+      padding: 12px 14px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .rules strong { color: var(--text); font-weight: 600; }
+    main { padding: 0 24px 40px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    input, button.tool {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      padding: 8px 12px;
+    }
+    input { width: 110px; }
+    input.wide { width: 160px; }
+    button.tool { cursor: pointer; background: #243041; }
+    button.tool.primary { background: var(--accent); border-color: transparent; color: #061018; font-weight: 600; }
+    button.tool:disabled { opacity: 0.5; cursor: default; }
+    .meta { color: var(--muted); font-size: 0.8rem; margin-left: auto; }
+    .thesis {
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-left: 3px solid var(--main);
+      background: rgba(110, 200, 255, 0.06);
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    .build-banner {
+      margin: 0 24px 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .build-banner.allow {
+      background: rgba(61, 214, 140, 0.1);
+      border-color: rgba(61, 214, 140, 0.45);
+    }
+    .build-banner.deny {
+      background: rgba(240, 113, 120, 0.1);
+      border-color: rgba(240, 113, 120, 0.45);
+    }
+    .build-banner .title { font-weight: 700; font-size: 1.05rem; }
+    .build-banner .checks { color: var(--muted); font-size: 0.78rem; margin-top: 4px; }
+    .split {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 900px) {
+      .split { grid-template-columns: 1fr; }
+    }
+    .grid { display: grid; gap: 10px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px 16px;
+    }
+    .card.buy { border-color: rgba(61, 214, 140, 0.45); box-shadow: inset 3px 0 0 var(--buy); }
+    .card.wait { border-color: rgba(230, 184, 77, 0.35); }
+    .card.no, .card.ignore { opacity: 0.72; }
+    .card.main { box-shadow: inset 3px 0 0 var(--main); }
+    .card.main-soft { box-shadow: inset 3px 0 0 rgba(110,200,255,.55); }
+    .card.main-weak { box-shadow: inset 3px 0 0 rgba(240,113,120,.55); }
+    .card.follow { box-shadow: inset 3px 0 0 rgba(61,214,140,.35); }
+    .card.side { box-shadow: inset 3px 0 0 var(--wait); }
+    .card.emotion { box-shadow: inset 3px 0 0 rgba(240,113,120,.35); }
+    .name { font-size: 1.05rem; font-weight: 650; }
+    .code { color: var(--muted); font-size: 0.85rem; margin-left: 6px; }
+    .tags { display: inline-flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+    .tag {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #243041;
+      color: var(--muted);
+    }
+    .quote { text-align: right; }
+    .price { font-size: 1.25rem; font-variant-numeric: tabular-nums; font-weight: 650; }
+    .pct.up { color: #ff6b6b; }
+    .pct.down { color: var(--buy); }
+    .pct.flat { color: var(--muted); }
+    .signal {
+      grid-column: 1 / -1;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line);
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    .badge.buy { background: rgba(61,214,140,.18); color: var(--buy); }
+    .badge.wait { background: rgba(230,184,77,.18); color: var(--wait); }
+    .badge.no, .badge.ignore { background: rgba(240,113,120,.15); color: var(--no); }
+    .badge.main { background: rgba(110,200,255,.18); color: var(--main); }
+    .levels { color: var(--muted); font-size: 0.78rem; margin-top: 4px; }
+    .notes { color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+    .row-actions { display: flex; gap: 6px; margin-top: 6px; }
+    .row-actions button { padding: 4px 8px; font-size: 0.75rem; font: inherit; border-radius: 8px; border: 1px solid var(--line); background: #243041; color: var(--text); cursor: pointer; }
+    .hot-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.88rem;
+    }
+    .hot-item:last-child { border-bottom: 0; }
+    .section-title { margin: 0 0 10px; font-size: 0.95rem; }
+    .err { color: var(--no); padding: 12px; }
+    @media (max-width: 640px) {
+      .card { grid-template-columns: 1fr; }
+      .quote { text-align: left; }
+      .meta { margin-left: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>板块与买入点</h1>
+      <div class="sub">不求当月主线 · 好股多观察再买 · T+1 模拟盘</div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button type="button" class="active" data-tab="sectors">关注板块</button>
+    <button type="button" data-tab="stocks">自选买入点</button>
+    <button type="button" data-tab="paper">模拟盘</button>
+  </div>
+
+  <div class="rules" id="rulesBox">
+    <strong>扁平 v7</strong>：不求主线、不看大盘走势门。看到强势个股（A/B + 放量/双均/RS 等）经观察确认即可买；大盘只软调仓位（坏市更轻仓）。<br />
+    <strong>风控</strong>：风险仓位、连亏暂停；当日新开不限只数，亏损卖出后仍可买满足条件的票。
+  </div>
+
+  <div id="buildBanner" class="build-banner deny">
+    <div class="title">建仓判断加载中…</div>
+  </div>
+
+  <main>
+    <div class="toolbar">
+      <button class="tool primary" id="refreshBtn">刷新</button>
+      <label class="meta"><input type="checkbox" id="auto" checked /> 5s 自动刷新</label>
+      <span class="meta" id="status"></span>
+    </div>
+
+    <section id="panel-sectors" class="panel active">
+      <div id="thesis" class="thesis"></div>
+      <div class="split">
+        <div>
+          <h2 class="section-title">当月板块池</h2>
+          <div id="sectorList" class="grid"></div>
+        </div>
+        <div>
+          <h2 class="section-title">今日概念热度</h2>
+          <div id="hotList" class="card" style="display:block"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-stocks" class="panel">
+      <div class="toolbar" style="margin-top:0">
+        <input id="code" placeholder="代码 300502" maxlength="6" />
+        <input id="name" class="wide" placeholder="名称（可选）" />
+        <input id="support" placeholder="支撑" />
+        <input id="reclaim" placeholder="收回位" />
+        <button class="tool primary" id="addBtn">加入自选</button>
+      </div>
+      <div class="rules" style="margin:0 0 14px">
+        <strong>买法 A</strong>：回踩收回 · <strong>买法 B</strong>：强势确认 · <strong>不买</strong>：≥7%贴今高 / 近涨停
+      </div>
+      <div id="list" class="grid"></div>
+    </section>
+
+    <section id="panel-paper" class="panel">
+      <div class="toolbar" style="margin-top:0">
+        <button class="tool primary" id="paperTickBtn">立即撮合</button>
+        <button class="tool" id="paperToggleBtn">暂停/恢复</button>
+        <input id="paperCash" type="number" min="1000" step="10000" value="200000" title="重置本金（元）" placeholder="本金" style="width:120px" />
+        <button class="tool" id="paperResetBtn">重置空仓</button>
+      </div>
+      <div id="paperBuild" class="thesis"></div>
+      <div class="split">
+        <div>
+          <h2 class="section-title">账户 / 持仓</h2>
+          <div id="paperAccount" class="card" style="display:block;margin-bottom:10px"></div>
+          <div id="paperPositions" class="grid"></div>
+        </div>
+        <div>
+          <h2 class="section-title">成交与事件</h2>
+          <div id="paperTrades" class="card" style="display:block;margin-bottom:10px"></div>
+          <div id="paperEvents" class="card" style="display:block"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let timer = null;
+    let activeTab = "sectors";
+
+    document.querySelectorAll(".tabs button").forEach((btn) => {
+      btn.onclick = () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("active", b === btn));
+        $("panel-sectors").classList.toggle("active", activeTab === "sectors");
+        $("panel-stocks").classList.toggle("active", activeTab === "stocks");
+        $("panel-paper").classList.toggle("active", activeTab === "paper");
+      };
+    });
+
+    function clsAction(action) {
+      if (action === "可买") return "buy";
+      if (action === "观望") return "wait";
+      if (action === "忽略") return "ignore";
+      return "no";
+    }
+    function pctClass(p) {
+      if (p > 0) return "up";
+      if (p < 0) return "down";
+      return "flat";
+    }
+
+    async function refresh() {
+      $("status").textContent = "拉取中…";
+      $("refreshBtn").disabled = true;
+      try {
+        // 一次采集：避免 sectors+signals+tick 三打东财导致卡顿
+        const res = await fetch("/api/refresh", { method: "POST" });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "刷新失败");
+        const ml = data.mainline || {};
+        const sec = {
+          ok: true,
+          build: data.build,
+          market: data.market,
+          mainline: ml,
+          ...(data.sectors || {}),
+          thesis: (data.sectors && data.sectors.thesis) || ml.thesis || "",
+          mode: (data.sectors && data.sectors.mode) || ml.mode || "",
+        };
+        const paper = { ok: true, ...(data.paper || {}), market: data.market, build: data.build };
+        renderBuild(data.build, data.market, ml);
+        renderSectors(sec);
+        renderStocks((data.signals && data.signals.rows) || []);
+        renderPaper(paper);
+        const act = (paper.actions || []).length;
+        const modeTag = ml.flat ? "扁平" : "主线";
+        $("status").textContent =
+          "更新于 " + new Date().toLocaleTimeString() +
+          ` · ${modeTag}` +
+          (act ? ` · 撮合${act}笔` : "");
+      } catch (e) {
+        $("status").textContent = "失败";
+        const msg = `<div class="err">拉取失败：${e.message}</div>`;
+        if (activeTab === "sectors") $("sectorList").innerHTML = msg;
+        else if (activeTab === "stocks") $("list").innerHTML = msg;
+        else $("paperPositions").innerHTML = msg;
+      } finally {
+        $("refreshBtn").disabled = false;
+      }
+    }
+
+    function renderPaper(p) {
+      const b = p.build || {};
+      $("paperBuild").innerHTML = `<strong>${b.mode || ""}</strong> — ${b.reason || ""}` +
+        (b.allow ? "（允许建仓后再看个股买点）" : "（仅有个股买点也不开新仓）");
+      const pnlCls = pctClass(p.pnl || 0);
+      const initialCash = Number(p.initial_cash || 200000);
+      if (document.activeElement !== $("paperCash")) {
+        $("paperCash").value = String(Math.round(initialCash));
+      }
+      $("paperAccount").innerHTML = `
+        <div><span class="name">总资产</span> <span class="price">${(p.equity || 0).toLocaleString()}</span></div>
+        <div class="levels">现金 ${(p.cash || 0).toLocaleString()} · 盈亏 <span class="pct ${pnlCls}">${(p.pnl||0) > 0 ? "+" : ""}${p.pnl}（${p.pnl_pct}%）</span></div>
+        <div class="levels">自动撮合：${p.enabled ? "开启" : "暂停"} · 初始 ${initialCash.toLocaleString()} · T+1</div>
+        <div class="levels">交易时段：${(p.session && p.session.open) ? "可撮合" : "停止买卖"} · ${p.session?.text || p.note || "09:30-11:30 / 13:00-14:57"}</div>`;
+
+      const positions = p.positions || [];
+      $("paperPositions").innerHTML = positions.length ? positions.map((row) => {
+        const pos = row.pos || {};
+        const q = row.quote;
+        const exit = row.exit;
+        const mtm = pos.mtm_pct || 0;
+        return `<article class="card ${exit ? "no" : "wait"}">
+          <div>
+            <div><span class="name">${pos.name || row.code}</span><span class="code">${row.code}</span></div>
+            <div class="tags">
+              <span class="tag">${pos.method || "-"}</span>
+              <span class="tag">止损 ${pos.stop ?? "-"}</span>
+              <span class="tag">${row.sellable ? "可卖" : "T+1锁定"}</span>
+            </div>
+            <div class="notes">${pos.entry_title || ""} · ${pos.build_mode || ""}</div>
+          </div>
+          <div class="quote">
+            <div class="price">${q ? q.price : "-"}</div>
+            <div class="pct ${pctClass(mtm)}">${mtm > 0 ? "+" : ""}${mtm}%</div>
+            <div class="levels">${pos.shares}股 · 成本${pos.cost}</div>
+            <div class="levels">买入总价 ${(pos.cost_amount != null ? pos.cost_amount : (pos.shares || 0) * (pos.cost || 0)).toLocaleString()}${pos.market_value != null ? " · 现值 " + Number(pos.market_value).toLocaleString() : ""}</div>
+          </div>
+          <div class="signal">
+            ${exit ? `<span class="badge no">卖出信号</span>${exit.reason}` : `<span class="badge wait">持有</span>结构未坏`}
+            ${!row.sellable && exit ? `<div class="levels">今日买的，信号触发也要等明天才能卖</div>` : ""}
+          </div>
+        </article>`;
+      }).join("") : `<div class="sub">暂无持仓</div>`;
+
+      const trades = p.trades || [];
+      $("paperTrades").innerHTML = trades.length ? trades.slice(0, 12).map((t) => `
+        <div class="hot-item">
+          <span>${t.time?.slice(5,16) || ""} ${t.side === "buy" ? "买" : "卖"} ${t.name} ${t.shares}股 @${t.price} · 总价${Number(t.amount || 0).toLocaleString()}</span>
+          <span class="pct ${t.side === "sell" ? pctClass(t.pnl || 0) : "flat"}">${t.side === "sell" ? ((t.pnl||0) > 0 ? "+" : "") + t.pnl : ""}</span>
+        </div>`).join("") : `<div class="sub">暂无成交</div>`;
+
+      const events = p.events || [];
+      $("paperEvents").innerHTML = events.length ? events.slice(0, 15).map((e) => `
+        <div class="hot-item"><span>${e.time?.slice(5,16) || ""} ${e.text}</span></div>`).join("") : `<div class="sub">暂无事件</div>`;
+    }
+
+    function renderBuild(b, market, ml) {
+      b = b || {};
+      market = market || b.market || {};
+      ml = ml || {};
+      const el = $("buildBanner");
+      const allow = !!b.allow;
+      el.className = "build-banner " + (allow ? "allow" : "deny");
+      const checks = (b.checks || []).slice(0, 8).join(" · ");
+      const idx = market.indexes || {};
+      const cyb = idx.cyb || {};
+      const idxLine = cyb.ok
+        ? `创指 ${cyb.close}(${cyb.pct > 0 ? "+" : ""}${cyb.pct}%) · 5日${cyb.ret5}% · 连跌${cyb.down_streak} · ${cyb.above_ma5 ? "站MA5" : "破MA5"}/${cyb.above_ma10 ? "站MA10" : "破MA10"}`
+        : "";
+      const mlLine = ml.thesis
+        ? `<div class="checks"><strong>${ml.flat ? "模式·扁平" : "模式·动态主线"}</strong>：${ml.thesis}${
+            ml.pending_switch ? `（切换观察中→${ml.pending_switch.name || ml.pending_switch.to_id} ${ml.pending_switch.hits || 0}/2）` : ""
+          }</div>`
+        : "";
+      el.innerHTML = `
+        <div class="title">${allow ? "可建仓" : "禁止建仓"} · ${b.mode || ""}</div>
+        ${mlLine}
+        <div><strong>大盘 ${market.regime || "-"}</strong>（展望${market.bias || "-"} · 分${market.score ?? "-"}）：${market.outlook || ""}</div>
+        ${idxLine ? `<div class="checks">${idxLine}</div>` : ""}
+        <div>${b.reason || ""}</div>
+        ${checks ? `<div class="checks">检查：${checks}</div>` : ""}`;
+    }
+
+    function renderSectors(data) {
+      const mode = data.mode || (data.mainline && data.mainline.mode) || "";
+      $("thesis").textContent =
+        (data.month ? data.month + " · " : "") +
+        (mode ? "[" + mode + "] " : "") +
+        (data.thesis || "");
+      const rows = data.rows || [];
+      $("sectorList").innerHTML = rows.map((r) => {
+        const b = r.board || {};
+        const pct = b.pct;
+        const score = r.live_score != null ? r.live_score : "-";
+        return `
+          <article class="card ${r.tone || ""}">
+            <div>
+              <div>
+                <span class="name">${r.name}</span>
+                <span class="code">${r.month_role}</span>
+              </div>
+              <div class="tags">
+                <span class="tag">盘面分 ${score}</span>
+                ${b.code ? `<span class="tag">${b.code}</span>` : ""}
+              </div>
+              <div class="notes">${r.notes || ""}</div>
+            </div>
+            <div class="quote">
+              <div class="price pct ${pct == null ? "flat" : pctClass(pct)}">${pct == null ? "--" : ((pct > 0 ? "+" : "") + pct.toFixed(2) + "%")}</div>
+              <div class="levels">${b.up_count != null ? `涨${b.up_count} 跌${b.down_count}` : "无板块报价"}</div>
+            </div>
+            <div class="signal">
+              <span class="badge main">${r.label}</span>
+              <div>${r.advice || ""}</div>
+              <div class="levels">${(r.reasons || []).join(" · ")}</div>
+            </div>
+          </article>`;
+      }).join("") || `<div class="sub">暂无板块配置</div>`;
+
+      const hot = data.hot || [];
+      $("hotList").innerHTML = hot.length
+        ? hot.map((h, i) => `
+            <div class="hot-item">
+              <span>${i + 1}. ${h.name}</span>
+              <span class="pct ${pctClass(h.pct || 0)}">${h.pct > 0 ? "+" : ""}${(h.pct || 0).toFixed(2)}%</span>
+            </div>`).join("") + `<div class="levels" style="margin-top:8px">热度仅作参考；不求主线、不看大盘门，强势个股观察后可买</div>`
+        : `<div class="sub">热度榜暂无</div>`;
+    }
+
+    function renderStocks(rows) {
+      if (!rows.length) {
+        $("list").innerHTML = `<div class="sub">自选为空，先加一只票</div>`;
+        return;
+      }
+      $("list").innerHTML = rows.map((r) => {
+        const s = r.stock;
+        const q = r.quote;
+        const sig = r.signal;
+        const a = clsAction(sig.action);
+        const lv = sig.levels || {};
+        const quoteHtml = q ? `
+          <div class="quote">
+            <div class="price">${q.price}</div>
+            <div class="pct ${pctClass(q.pct)}">${q.pct > 0 ? "+" : ""}${q.pct.toFixed(2)}%</div>
+            <div class="levels">开 ${q.open} · 高 ${q.high} · 低 ${q.low}${q.avg != null ? " · 均 " + q.avg : ""}</div>
+          </div>` : `<div class="quote">无行情</div>`;
+        const levelsTxt = [
+          lv.support != null ? `支撑 ${lv.support}` : null,
+          lv.reclaim != null ? `收回 ${lv.reclaim}` : null,
+          lv.breakout != null ? `突破 ${lv.breakout}` : null,
+        ].filter(Boolean).join(" · ");
+        return `
+          <article class="card ${a}">
+            <div>
+              <div>
+                <span class="name">${s.name || ""}</span>
+                <span class="code">${s.code}</span>
+              </div>
+              <div class="tags">${(s.tags || []).map(t => `<span class="tag">${t}</span>`).join("")}</div>
+              ${s.notes ? `<div class="notes">${s.notes}</div>` : ""}
+              <div class="row-actions">
+                <button data-toggle="${s.code}" data-disabled="${s.disabled ? "0" : "1"}">${s.disabled ? "重新观察" : "移出观察"}</button>
+                <button data-del="${s.code}">删除</button>
+              </div>
+            </div>
+            ${quoteHtml}
+            <div class="signal">
+              <span class="badge ${a}">${sig.action}${sig.method ? " · " + sig.method : ""}</span>
+              ${r.can_open ? `<span class="badge buy">可开仓</span>` : (sig.action === "可买" ? `<span class="badge no">不可建仓</span>` : "")}
+              <strong>${sig.title || ""}</strong>
+              <div>${sig.reason || ""}</div>
+              ${r.open_note ? `<div class="levels">${r.open_note}</div>` : ""}
+              ${levelsTxt ? `<div class="levels">${levelsTxt}</div>` : ""}
+            </div>
+          </article>`;
+      }).join("");
+
+      $("list").querySelectorAll("[data-del]").forEach((btn) => {
+        btn.onclick = async () => {
+          await fetch("/api/watchlist/" + btn.dataset.del, { method: "DELETE" });
+          refresh();
+        };
+      });
+      $("list").querySelectorAll("[data-toggle]").forEach((btn) => {
+        btn.onclick = async () => {
+          await fetch("/api/watchlist/" + btn.dataset.toggle, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ disabled: btn.dataset.disabled === "1" }),
+          });
+          refresh();
+        };
+      });
+    }
+
+    $("addBtn").onclick = async () => {
+      const body = {
+        code: $("code").value.trim(),
+        name: $("name").value.trim(),
+        support: numOrNull($("support").value),
+        reclaim: numOrNull($("reclaim").value),
+        tags: ["自选"],
+      };
+      const res = await fetch("/api/watchlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        alert(data.error || "添加失败");
+        return;
+      }
+      $("code").value = "";
+      $("name").value = "";
+      $("support").value = "";
+      $("reclaim").value = "";
+      refresh();
+    };
+
+    function numOrNull(v) {
+      v = String(v || "").trim();
+      if (!v) return null;
+      const n = Number(v);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function syncAuto() {
+      if (timer) clearInterval(timer);
+      timer = null;
+      if ($("auto").checked) timer = setInterval(refresh, 8000);
+    }
+    $("auto").onchange = syncAuto;
+    $("refreshBtn").onclick = refresh;
+    $("paperTickBtn").onclick = refresh;
+    $("paperToggleBtn").onclick = async () => {
+      await fetch("/api/paper/toggle", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+      refresh();
+    };
+    $("paperResetBtn").onclick = async () => {
+      const cash = numOrNull($("paperCash").value);
+      if (cash == null || cash < 1000) {
+        alert("请输入有效本金（≥1000）");
+        return;
+      }
+      const label = Math.round(cash).toLocaleString();
+      if (!confirm(`确认重置模拟盘为 ${label} 元空仓？`)) return;
+      await fetch("/api/paper/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ initial_cash: cash }),
+      });
+      refresh();
+    };
+    refresh();
+    syncAuto();
+  </script>
+</body>
+</html>

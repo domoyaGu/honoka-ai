@@ -5,14 +5,14 @@
 ```
 honoka/
 ├── apps/
-│   ├── web/              # Vue3：文档库、AI 对话（Mock/RAG/Agent）
-│   ├── api-java/         # Spring Boot：REST + SSE + RAG + Agent（唯一后端）
+│   ├── web/              # Vue3：文档库、真/Mock 对话、RAG、Agent
+│   ├── api-java/         # Spring Boot：SSE + LLM + Embedding + RAG + Agent
 │   ├── py-labs/          # Python Agent lab（对接 Java /rag）
 │   └── sub-demo/         # 可选微前端（默认不建）
 ├── data/
 │   ├── samples/
 │   ├── uploads/
-│   └── index/
+│   └── index/            # chunks.json + embeddings.json（有 Key 时）
 ├── docs/
 │   ├── 后端Java选型.md
 │   ├── backend-ladder.md

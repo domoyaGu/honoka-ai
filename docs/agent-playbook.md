@@ -23,12 +23,22 @@
 
 ## 3. 本仓实现
 
-- 工具白名单：`search_docs`、`rag_stats`（`GET /chat/agent/tools`）。  
-- 编排：`AgentOrchestrator`（Mock：固定先 stats 再 search）。  
-- SSE：`POST /chat/agent-mock-stream` → `type=tool` → `meta` → `chunk` → `done`。  
-- 护栏：最多检索一轮；空索引明确失败话术。
+- 工具白名单（`GET /chat/agent/tools`）：
+  - RAG：`search_docs`、`rag_stats`
+  - 股票模拟盘：`stock_market` / `stock_signals` / `stock_paper`（只读）；`stock_paper_tick` / `stock_paper_reset` / `stock_paper_toggle`（**写 · HITL**）
+- 编排：`AgentOrchestrator`（Mock 意图分流：股票关键词走 stock 链，否则先 stats 再 search）。  
+- SSE：`POST /chat/agent-mock-stream` → `type=tool`（可带 `status`）→ `meta` → `chunk` → `done`（含 `runId`）。  
+- HITL：`POST /chat/agent/approve` `{ runId, stepIndex, decision: approve|reject }`；前端对话页「同意执行 / 拒绝」。  
+- 护栏：最大步数 5；写工具默认不直连 Flask；空索引明确失败话术。  
+- 执行引擎：本地 `tools/stock-signal`（`STOCK_SIGNAL_BASE_URL`，详见 `docs/stock-agent.md`）。
 
 真模型阶段：把「选哪个 tool」交给 LLM function calling，执行层仍用白名单。
+
+### 演示（股票 HITL）
+
+1. 先起 `tools/stock-signal`：`python app.py`（8765）。  
+2. 对话切 **Agent**：「今天模拟盘能不能开仓？同意的话帮我 tick 一笔」。  
+3. 见只读工具轨迹 + `stock_paper_tick` 的 `pending_approval` → 点同意后才改模拟盘。
 
 ## 4. 产品选型（Dify / Cursor / 自研）
 

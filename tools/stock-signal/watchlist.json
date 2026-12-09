@@ -1,0 +1,916 @@
+{
+  "updated": "2026-11-24 13:51",
+  "stocks": [
+    {
+      "code": "002275",
+      "name": "桂林三金",
+      "tags": [
+        "中药"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "中药板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600436",
+      "name": "片仔癀",
+      "tags": [
+        "中药"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "中药板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "002315",
+      "name": "焦点科技",
+      "tags": [
+        "互联网电商"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "互联网电商板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "002640",
+      "name": "跨境通",
+      "tags": [
+        "互联网电商"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "互联网电商板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "300364",
+      "name": "中文在线",
+      "tags": [
+        "传媒"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "传媒板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "300413",
+      "name": "芒果超媒",
+      "tags": [
+        "传媒"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "传媒板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "601318",
+      "name": "中国平安",
+      "tags": [
+        "保险"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "保险板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "601601",
+      "name": "中国太保",
+      "tags": [
+        "保险"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "保险板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "300751",
+      "name": "迈为股份",
+      "tags": [
+        "光伏设备"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "光伏设备板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "002086",
+      "name": "东方海洋",
+      "tags": [
+        "农业综合"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "农业综合板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600127",
+      "name": "金健米业",
+      "tags": [
+        "农业综合"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "农业综合板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "300006",
+      "name": "莱美药业",
+      "tags": [
+        "化学制药"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "化学制药板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600276",
+      "name": "恒瑞医药",
+      "tags": [
+        "化学制药"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "化学制药板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "002827",
+      "name": "高争民爆",
+      "tags": [
+        "化学原料"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "化学原料板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": true
+    },
+    {
+      "code": "600309",
+      "name": "万华化学",
+      "tags": [
+        "化学原料"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "化学原料板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "603986",
+      "name": "兆易创新",
+      "tags": [
+        "半导体"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "半导体板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "688825",
+      "name": "长鑫科技",
+      "tags": [
+        "半导体"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "半导体板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "300136",
+      "name": "信维通信",
+      "tags": [
+        "商业航天"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "商业航天板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "000729",
+      "name": "燕京啤酒",
+      "tags": [
+        "啤酒"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "啤酒板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600600",
+      "name": "青岛啤酒",
+      "tags": [
+        "啤酒"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "啤酒板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "002050",
+      "name": "三花智控",
+      "tags": [
+        "家电"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "家电板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600261",
+      "name": "阳光照明",
+      "tags": [
+        "家电"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "家电板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "002081",
+      "name": "金 螳 螂",
+      "tags": [
+        "建筑装饰"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "建筑装饰板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600667",
+      "name": "太极实业",
+      "tags": [
+        "建筑装饰"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "建筑装饰板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600048",
+      "name": "保利发展",
+      "tags": [
+        "房地产"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "房地产板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600246",
+      "name": "万通发展",
+      "tags": [
+        "房地产"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "房地产板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "300274",
+      "name": "阳光电源",
+      "tags": [
+        "新能源汽车",
+        "光伏设备"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "新能源汽车板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "300750",
+      "name": "宁德时代",
+      "tags": [
+        "新能源汽车",
+        "电池"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "新能源汽车板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "000888",
+      "name": "峨眉山Ａ",
+      "tags": [
+        "旅游酒店"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "旅游酒店板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "601888",
+      "name": "中国中免",
+      "tags": [
+        "旅游酒店"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "旅游酒店板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "002149",
+      "name": "西部材料",
+      "tags": [
+        "有色金属",
+        "军工"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "有色金属板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "002428",
+      "name": "云南锗业",
+      "tags": [
+        "有色金属",
+        "军工",
+        "商业航天"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "有色金属板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600585",
+      "name": "海螺水泥",
+      "tags": [
+        "水泥"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "水泥板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600802",
+      "name": "福建水泥",
+      "tags": [
+        "水泥"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "水泥板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "000678",
+      "name": "襄阳轴承",
+      "tags": [
+        "汽车整车"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "汽车整车板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "601689",
+      "name": "拓普集团",
+      "tags": [
+        "汽车整车"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "汽车整车板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600487",
+      "name": "亨通光电",
+      "tags": [
+        "液冷服务器"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "液冷服务器板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "601138",
+      "name": "工业富联",
+      "tags": [
+        "液冷服务器"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "液冷服务器板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600018",
+      "name": "上港集团",
+      "tags": [
+        "港口"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "港口板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "601000",
+      "name": "唐山港",
+      "tags": [
+        "港口"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "港口板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "002602",
+      "name": "世纪华通",
+      "tags": [
+        "游戏"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "游戏板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600715",
+      "name": "文投控股",
+      "tags": [
+        "游戏"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "游戏板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600408",
+      "name": "安泰集团",
+      "tags": [
+        "煤炭"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "煤炭板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "601088",
+      "name": "中国神华",
+      "tags": [
+        "煤炭"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "煤炭板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "002310",
+      "name": "东方新能",
+      "tags": [
+        "电力"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "电力板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600900",
+      "name": "长江电力",
+      "tags": [
+        "电力"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "电力板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "002384",
+      "name": "东山精密",
+      "tags": [
+        "电子元件",
+        "PCB"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "电子元件板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600183",
+      "name": "生益科技",
+      "tags": [
+        "电子元件",
+        "PCB"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "电子元件板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "301511",
+      "name": "德福科技",
+      "tags": [
+        "电池"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "电池板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "000858",
+      "name": "五 粮 液",
+      "tags": [
+        "白酒",
+        "食品饮料"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "白酒板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600519",
+      "name": "贵州茅台",
+      "tags": [
+        "白酒",
+        "食品饮料"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "白酒板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600938",
+      "name": "中国海油",
+      "tags": [
+        "石油石化"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "石油石化板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "601857",
+      "name": "中国石油",
+      "tags": [
+        "石油石化"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "石油石化板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600111",
+      "name": "北方稀土",
+      "tags": [
+        "稀土"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "稀土板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600259",
+      "name": "中稀有色",
+      "tags": [
+        "稀土"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "稀土板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600029",
+      "name": "南方航空",
+      "tags": [
+        "航空机场"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "航空机场板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600115",
+      "name": "中国东航",
+      "tags": [
+        "航空机场"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "航空机场板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600150",
+      "name": "中国船舶",
+      "tags": [
+        "船舶制造"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "船舶制造板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "000977",
+      "name": "浪潮信息",
+      "tags": [
+        "计算机设备"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "计算机设备板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "001339",
+      "name": "智微智能",
+      "tags": [
+        "计算机设备"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "计算机设备板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "300059",
+      "name": "东方财富",
+      "tags": [
+        "证券"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "证券板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600030",
+      "name": "中信证券",
+      "tags": [
+        "证券"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "证券板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "300033",
+      "name": "同花顺",
+      "tags": [
+        "软件开发"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "软件开发板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "688507",
+      "name": "索辰科技",
+      "tags": [
+        "软件开发"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "软件开发板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "300308",
+      "name": "中际旭创",
+      "tags": [
+        "通信设备",
+        "CPO/光模块",
+        "算力概念"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "通信设备板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "300502",
+      "name": "新易盛",
+      "tags": [
+        "通信设备",
+        "CPO/光模块",
+        "算力概念"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "通信设备板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600103",
+      "name": "青山纸业",
+      "tags": [
+        "造纸"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "造纸板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600793",
+      "name": "宜宾纸业",
+      "tags": [
+        "造纸"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "造纸板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600010",
+      "name": "包钢股份",
+      "tags": [
+        "钢铁"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "钢铁板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600019",
+      "name": "宝钢股份",
+      "tags": [
+        "钢铁"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "钢铁板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600036",
+      "name": "招商银行",
+      "tags": [
+        "银行"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "银行板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "601398",
+      "name": "工商银行",
+      "tags": [
+        "银行"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "银行板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600838",
+      "name": "上海九百",
+      "tags": [
+        "零售"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "零售板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "601086",
+      "name": "国芳集团",
+      "tags": [
+        "零售"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "零售板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "002202",
+      "name": "金风科技",
+      "tags": [
+        "风电设备"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "风电设备板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "002487",
+      "name": "大金重工",
+      "tags": [
+        "风电设备",
+        "船舶制造"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "风电设备板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600489",
+      "name": "中金黄金",
+      "tags": [
+        "黄金"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "黄金板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "600988",
+      "name": "赤峰黄金",
+      "tags": [
+        "黄金"
+      ],
+      "flat_equal": true,
+      "priority": 5,
+      "notes": "黄金板块样本（成交额靠前）；扁平一视同仁，无主线加成",
+      "disabled": false
+    },
+    {
+      "code": "301357",
+      "name": "北方长龙",
+      "market": "SZ",
+      "tags": [
+        "自选"
+      ],
+      "support": null,
+      "reclaim": null,
+      "breakout": null,
+      "notes": "",
+      "disabled": false
+    },
+    {
+      "code": "002821",
+      "name": "凯莱英",
+      "market": "SZ",
+      "tags": [
+        "自选"
+      ],
+      "support": null,
+      "reclaim": null,
+      "breakout": null,
+      "notes": "",
+      "disabled": false
+    },
+    {
+      "code": "300209",
+      "name": "行云科技",
+      "market": "SZ",
+      "tags": [
+        "自选"
+      ],
+      "support": null,
+      "reclaim": null,
+      "breakout": null,
+      "notes": "",
+      "disabled": false
+    }
+  ]
+}

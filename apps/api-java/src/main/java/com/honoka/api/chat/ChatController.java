@@ -1,14 +1,15 @@
 package com.honoka.api.chat;
 
 /**
- * Mock / RAG-Mock SSE 流式 —— 对照 Node POST /chat/mock-stream、/chat/rag-mock-stream
+ * 对话 SSE —— Mock + 第 2 跳真模型流式
  *
- * 使用 Spring MVC {@link SseEmitter}；RAG 路径先检索再推流，首包 type=meta 带 citations。
- * 事件体：data: {"type":"meta"|"chunk"|"done", ...}\n\n
- * 前端 Abort / 关连接 → onCompletion，定时任务停止。
+ * Mock：/mock-stream、/rag-mock-stream、/agent-mock-stream（对照与无 Key 时演示）  
+ * 真模型：/stream、/rag-stream（OpenAI 兼容；Abort → cancelled 停读上游）  
+ * 事件体：data: {"type":"meta"|"chunk"|"done"|"error", ...}
  */
 import com.honoka.api.agent.AgentOrchestrator;
 import com.honoka.api.common.ApiResponse;
+import com.honoka.api.llm.OpenAiCompatClient;
 import com.honoka.api.rag.Citation;
 import com.honoka.api.rag.KeywordRetriever;
 import com.honoka.api.rag.RagIndexService;
@@ -21,6 +22,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -35,10 +37,9 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 @RequestMapping("/chat")
 public class ChatController {
 
-  /** 轻量调度：Mock 推字用；真模型阶段可换成专用线程池 */
   private final ScheduledExecutorService scheduler =
       Executors.newScheduledThreadPool(
-          2,
+          4,
           r -> {
             Thread t = new Thread(r, "honoka-sse");
             t.setDaemon(true);
@@ -47,102 +48,241 @@ public class ChatController {
 
   private final RagIndexService ragIndexService;
   private final AgentOrchestrator agentOrchestrator;
+  private final OpenAiCompatClient llmClient;
 
-  public ChatController(RagIndexService ragIndexService, AgentOrchestrator agentOrchestrator) {
+  public ChatController(
+      RagIndexService ragIndexService,
+      AgentOrchestrator agentOrchestrator,
+      OpenAiCompatClient llmClient) {
     this.ragIndexService = ragIndexService;
     this.agentOrchestrator = agentOrchestrator;
+    this.llmClient = llmClient;
   }
 
-  /** 工具白名单目录（Agent 面试口述 + 前端调试） */
+  /** 是否已配置真模型（不返回 Key） */
+  @GetMapping("/llm-status")
+  public ApiResponse<Map<String, Object>> llmStatus() {
+    Map<String, Object> data = new HashMap<>();
+    data.put("configured", llmClient.isConfigured());
+    data.put("model", llmClient.model());
+    return ApiResponse.ok(data);
+  }
+
   @GetMapping("/agent/tools")
   public ApiResponse<List<Map<String, Object>>> agentTools() {
     return ApiResponse.ok(agentOrchestrator.toolCatalog());
   }
 
-  // JSON：空 prompt 业务失败；SSE：正常推流（两种 produces 并存）
+  /**
+   * HITL：同意/拒绝写工具（stock_paper_tick / reset / toggle）。
+   * Body: { "runId", "stepIndex", "decision": "approve"|"reject" }
+   */
+  @PostMapping("/agent/approve")
+  public ApiResponse<Map<String, Object>> agentApprove(@RequestBody Map<String, Object> body) {
+    String runId = body.get("runId") == null ? "" : String.valueOf(body.get("runId")).trim();
+    String decision =
+        body.get("decision") == null ? "" : String.valueOf(body.get("decision")).trim();
+    int stepIndex = -1;
+    if (body.get("stepIndex") instanceof Number n) {
+      stepIndex = n.intValue();
+    }
+    if (runId.isEmpty() || stepIndex < 0 || decision.isEmpty()) {
+      return ApiResponse.fail("需要 runId、stepIndex、decision");
+    }
+    Map<String, Object> result = agentOrchestrator.resolveApproval(runId, stepIndex, decision);
+    if (Boolean.FALSE.equals(result.get("ok"))) {
+      return ApiResponse.fail(String.valueOf(result.getOrDefault("error", "审批失败")));
+    }
+    return ApiResponse.ok(result);
+  }
+
   @PostMapping(
       value = "/mock-stream",
       produces = {MediaType.TEXT_EVENT_STREAM_VALUE, MediaType.APPLICATION_JSON_VALUE})
   public Object mockStream(@RequestBody Map<String, Object> body) {
-    String prompt = body.get("prompt") == null ? "" : String.valueOf(body.get("prompt")).trim();
+    String prompt = readPrompt(body);
     if (prompt.isEmpty()) {
       return ResponseEntity.ok(ApiResponse.fail("请输入问题"));
     }
-    return streamText("prompt: " + prompt, null);
+    return streamMockText("prompt: " + prompt, null);
   }
 
-  /**
-   * 关键词 RAG Mock 流式：检索 → 拼 Prompt（服务端日志可用）→ 流式 Mock 答案 + 引用元数据
-   *
-   * Body: { "prompt": "...", "topK": 4 }（topK 可选）
-   */
   @PostMapping(
       value = "/rag-mock-stream",
       produces = {MediaType.TEXT_EVENT_STREAM_VALUE, MediaType.APPLICATION_JSON_VALUE})
   public Object ragMockStream(@RequestBody Map<String, Object> body) {
-    String prompt = body.get("prompt") == null ? "" : String.valueOf(body.get("prompt")).trim();
+    String prompt = readPrompt(body);
     if (prompt.isEmpty()) {
       return ResponseEntity.ok(ApiResponse.fail("请输入问题"));
     }
-    Integer topK = null;
-    if (body.get("topK") instanceof Number n) {
-      topK = n.intValue();
-    }
-    // 索引为空时尝试重建，避免刚起服务但缓存损坏时无料可搜
-    if (ragIndexService.size() == 0) {
-      try {
-        ragIndexService.rebuild();
-      } catch (IOException ignored) {
-        // 降级话术由 buildMockAnswer 处理
-      }
-    }
-    List<KeywordRetriever.ScoredChunk> hits = ragIndexService.retrieve(prompt, topK);
-    // Prompt 已拼好，真模型阶段把该字符串交给 LLM；Mock 只用来验证闭环
+    ensureIndex();
+    List<KeywordRetriever.ScoredChunk> hits = ragIndexService.retrieve(prompt, readTopK(body));
     String assembled = RagPromptBuilder.buildPrompt(prompt, hits);
     String answer = RagPromptBuilder.buildMockAnswer(prompt, hits);
     List<Citation> citations = RagPromptBuilder.toCitations(hits);
-    return streamText(answer, citations, assembled.length(), null);
+    return streamMockText(answer, citations, assembled.length(), null);
   }
 
-  /**
-   * Agent Mock 流式：先推 tool 步骤，再 meta 引用，再逐字答案
-   *
-   * Body: { "prompt": "...", "topK": 4 }
-   * SSE：tool → meta → chunk → done
-   */
   @PostMapping(
       value = "/agent-mock-stream",
       produces = {MediaType.TEXT_EVENT_STREAM_VALUE, MediaType.APPLICATION_JSON_VALUE})
   public Object agentMockStream(@RequestBody Map<String, Object> body) {
-    String prompt = body.get("prompt") == null ? "" : String.valueOf(body.get("prompt")).trim();
+    String prompt = readPrompt(body);
     if (prompt.isEmpty()) {
       return ResponseEntity.ok(ApiResponse.fail("请输入问题"));
     }
-    Integer topK = null;
-    if (body.get("topK") instanceof Number n) {
-      topK = n.intValue();
-    }
-    if (ragIndexService.size() == 0) {
-      try {
-        ragIndexService.rebuild();
-      } catch (IOException ignored) {
-        // AgentOrchestrator 会给出空库话术
-      }
-    }
-    AgentOrchestrator.AgentRun run = agentOrchestrator.planAndRun(prompt, topK);
-    return streamText(run.answer(), run.citations(), -1, run.steps());
+    ensureIndex();
+    AgentOrchestrator.AgentRun run = agentOrchestrator.planAndRun(prompt, readTopK(body));
+    return streamMockText(run.answer(), run.citations(), -1, run.steps(), run.runId());
   }
 
-  private SseEmitter streamText(String full, List<Citation> citations) {
-    return streamText(full, citations, -1, null);
+  /**
+   * 真模型纯对话流式（无检索）。Body: { "prompt": "..." }
+   */
+  @PostMapping(
+      value = "/stream",
+      produces = {MediaType.TEXT_EVENT_STREAM_VALUE, MediaType.APPLICATION_JSON_VALUE})
+  public Object realStream(@RequestBody Map<String, Object> body) {
+    String prompt = readPrompt(body);
+    if (prompt.isEmpty()) {
+      return ResponseEntity.ok(ApiResponse.fail("请输入问题"));
+    }
+    if (!llmClient.isConfigured()) {
+      return ResponseEntity.ok(ApiResponse.fail("未配置 OPENAI_API_KEY，请先在仓库根 .env 填写"));
+    }
+    List<OpenAiCompatClient.ChatMessage> messages =
+        List.of(
+            new OpenAiCompatClient.ChatMessage(
+                "system", "你是 Honoka 助手。回答简洁、准确；不确定时说明不确定。"),
+            new OpenAiCompatClient.ChatMessage("user", prompt));
+    return streamLlm(messages, null, -1);
   }
 
-  private SseEmitter streamText(
+  /**
+   * 真模型 RAG 流式：检索 → Prompt → LLM SSE。Body: { "prompt": "...", "topK": 4 }
+   */
+  @PostMapping(
+      value = "/rag-stream",
+      produces = {MediaType.TEXT_EVENT_STREAM_VALUE, MediaType.APPLICATION_JSON_VALUE})
+  public Object ragRealStream(@RequestBody Map<String, Object> body) {
+    String prompt = readPrompt(body);
+    if (prompt.isEmpty()) {
+      return ResponseEntity.ok(ApiResponse.fail("请输入问题"));
+    }
+    if (!llmClient.isConfigured()) {
+      return ResponseEntity.ok(ApiResponse.fail("未配置 OPENAI_API_KEY，请先在仓库根 .env 填写"));
+    }
+    ensureIndex();
+    List<KeywordRetriever.ScoredChunk> hits = ragIndexService.retrieve(prompt, readTopK(body));
+    String assembled = RagPromptBuilder.buildPrompt(prompt, hits);
+    List<Citation> citations = RagPromptBuilder.toCitations(hits);
+    // 整段 assembled 作为 user 内容：系统约束已在 buildPrompt 开头
+    List<OpenAiCompatClient.ChatMessage> messages =
+        List.of(new OpenAiCompatClient.ChatMessage("user", assembled));
+    return streamLlm(messages, citations, assembled.length());
+  }
+
+  private SseEmitter streamLlm(
+      List<OpenAiCompatClient.ChatMessage> messages, List<Citation> citations, int promptChars) {
+    SseEmitter emitter = new SseEmitter(0L);
+    AtomicBoolean cancelled = new AtomicBoolean(false);
+    StringBuilder full = new StringBuilder();
+
+    Runnable stop = () -> cancelled.set(true);
+    emitter.onCompletion(stop);
+    emitter.onTimeout(stop);
+    emitter.onError(e -> stop.run());
+
+    scheduler.execute(
+        () -> {
+          try {
+            if (citations != null) {
+              Map<String, Object> meta = new HashMap<>();
+              meta.put("type", "meta");
+              meta.put("citations", citations);
+              if (promptChars >= 0) {
+                meta.put("promptChars", promptChars);
+              }
+              meta.put("model", llmClient.model());
+              emitter.send(SseEmitter.event().data(meta, MediaType.APPLICATION_JSON));
+            }
+
+            llmClient.streamChat(
+                messages,
+                delta -> {
+                  if (cancelled.get()) {
+                    return;
+                  }
+                  full.append(delta);
+                  try {
+                    emitter.send(
+                        SseEmitter.event()
+                            .data(
+                                Map.of("type", "chunk", "text", delta), MediaType.APPLICATION_JSON));
+                  } catch (IOException ex) {
+                    cancelled.set(true);
+                  }
+                },
+                () -> {
+                  if (cancelled.get()) {
+                    return;
+                  }
+                  try {
+                    Map<String, Object> done = new HashMap<>();
+                    done.put("type", "done");
+                    done.put("text", full.toString());
+                    if (citations != null) {
+                      done.put("citations", citations);
+                    }
+                    done.put("model", llmClient.model());
+                    emitter.send(SseEmitter.event().data(done, MediaType.APPLICATION_JSON));
+                    emitter.complete();
+                  } catch (IOException ex) {
+                    emitter.completeWithError(ex);
+                  }
+                },
+                err -> {
+                  if (cancelled.get()) {
+                    return;
+                  }
+                  try {
+                    Map<String, Object> payload = new HashMap<>();
+                    payload.put("type", "error");
+                    payload.put(
+                        "message", err.getMessage() == null ? "LLM 调用失败" : err.getMessage());
+                    emitter.send(SseEmitter.event().data(payload, MediaType.APPLICATION_JSON));
+                    emitter.complete();
+                  } catch (IOException ex) {
+                    emitter.completeWithError(ex);
+                  }
+                },
+                cancelled);
+          } catch (Exception ex) {
+            emitter.completeWithError(ex);
+          }
+        });
+
+    return emitter;
+  }
+
+  private SseEmitter streamMockText(String full, List<Citation> citations) {
+    return streamMockText(full, citations, -1, null, null);
+  }
+
+  private SseEmitter streamMockText(
       String full, List<Citation> citations, int promptChars, List<Map<String, Object>> toolSteps) {
+    return streamMockText(full, citations, promptChars, toolSteps, null);
+  }
+
+  private SseEmitter streamMockText(
+      String full,
+      List<Citation> citations,
+      int promptChars,
+      List<Map<String, Object>> toolSteps,
+      String runId) {
     SseEmitter emitter = new SseEmitter(0L);
     AtomicInteger index = new AtomicInteger(0);
     ScheduledFuture<?>[] futureHolder = new ScheduledFuture<?>[1];
-    // phase: 0=tools, 1=meta, 2=chunks；无 tools 时从 meta 或 chunk 开始
     int startPhase = (toolSteps != null && !toolSteps.isEmpty()) ? 0 : (citations != null ? 1 : 2);
     AtomicInteger phase = new AtomicInteger(startPhase);
     AtomicInteger toolIndex = new AtomicInteger(0);
@@ -157,14 +297,15 @@ public class ChatController {
                     Map<String, Object> payload = new HashMap<>();
                     payload.put("type", "tool");
                     payload.put("step", toolSteps.get(ti));
-                    emitter.send(
-                        SseEmitter.event().data(payload, MediaType.APPLICATION_JSON));
+                    if (runId != null) {
+                      payload.put("runId", runId);
+                    }
+                    emitter.send(SseEmitter.event().data(payload, MediaType.APPLICATION_JSON));
                     return;
                   }
                   phase.set(citations != null ? 1 : 2);
                   return;
                 }
-                // phase 1：先推 meta（引用），再进入逐字 chunk
                 if (phase.get() == 1) {
                   Map<String, Object> meta = new HashMap<>();
                   meta.put("type", "meta");
@@ -172,8 +313,10 @@ public class ChatController {
                   if (promptChars >= 0) {
                     meta.put("promptChars", promptChars);
                   }
-                  emitter.send(
-                      SseEmitter.event().data(meta, MediaType.APPLICATION_JSON));
+                  if (runId != null) {
+                    meta.put("runId", runId);
+                  }
+                  emitter.send(SseEmitter.event().data(meta, MediaType.APPLICATION_JSON));
                   phase.set(2);
                   return;
                 }
@@ -196,6 +339,9 @@ public class ChatController {
                 }
                 if (toolSteps != null) {
                   done.put("steps", toolSteps);
+                }
+                if (runId != null) {
+                  done.put("runId", runId);
                 }
                 emitter.send(SseEmitter.event().data(done, MediaType.APPLICATION_JSON));
                 emitter.complete();
@@ -221,5 +367,26 @@ public class ChatController {
     emitter.onError(e -> stop.run());
 
     return emitter;
+  }
+
+  private void ensureIndex() {
+    if (ragIndexService.size() == 0) {
+      try {
+        ragIndexService.rebuild();
+      } catch (Exception ignored) {
+        // 空库话术由 Prompt / Mock 处理；Embedding 失败不挡 Mock
+      }
+    }
+  }
+
+  private static String readPrompt(Map<String, Object> body) {
+    return body.get("prompt") == null ? "" : String.valueOf(body.get("prompt")).trim();
+  }
+
+  private static Integer readTopK(Map<String, Object> body) {
+    if (body.get("topK") instanceof Number n) {
+      return n.intValue();
+    }
+    return null;
   }
 }

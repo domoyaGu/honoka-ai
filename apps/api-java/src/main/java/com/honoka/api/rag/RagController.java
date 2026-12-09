@@ -3,7 +3,7 @@ package com.honoka.api.rag;
 /**
  * RAG 辅助接口 —— 重建索引 / 调试检索（不经流式）
  *
- * 主问答入口见 ChatController#ragMockStream。
+ * 主问答入口见 ChatController（真 /rag-stream 与 Mock）。
  */
 import com.honoka.api.common.ApiResponse;
 import java.util.LinkedHashMap;
@@ -33,10 +33,12 @@ public class RagController {
 
   @GetMapping("/stats")
   public ApiResponse<Map<String, Object>> stats() {
-    return ApiResponse.ok(
-        Map.of(
-            "chunkCount", indexService.size(),
-            "retrieveMode", indexService.defaultRetrieveMode()));
+    Map<String, Object> data = new LinkedHashMap<>();
+    data.put("chunkCount", indexService.size());
+    data.put("retrieveMode", indexService.defaultRetrieveMode());
+    data.put("denseReady", indexService.denseReady());
+    data.putAll(indexService.embeddingStats());
+    return ApiResponse.ok(data);
   }
 
   /** 调试：看某查询的 Top-K 命中（不走 SSE）；mode=keyword|vector|hybrid */

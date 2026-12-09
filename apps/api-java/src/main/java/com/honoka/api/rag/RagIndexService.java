@@ -1,9 +1,9 @@
 package com.honoka.api.rag;
 
 /**
- * RAG 索引：扫描 samples + uploads → 切片 → 内存 + data/index/chunks.json 缓存
+ * RAG 索引：扫描 samples + uploads → 切片 → chunks.json + 可选 embeddings.json
  *
- * 主线 1：文档入库后的检索底座。阶段 A 用关键词；向量索引可另存同目录。
+ * 第 2 跳：重建时若已配 OPENAI_API_KEY 则算真 Embedding；否则检索回退 n-gram。
  */
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -15,6 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -37,6 +38,7 @@ public class RagIndexService {
   private final Path indexDir;
   private final TextChunker chunker;
   private final HybridRetriever retriever = new HybridRetriever();
+  private final EmbeddingStore embeddingStore;
   private final ObjectMapper mapper;
   private final int defaultTopK;
   private final String defaultMode;
@@ -45,7 +47,8 @@ public class RagIndexService {
   /** 线程安全可读快照；重建时整体替换 */
   private final CopyOnWriteArrayList<ChunkRecord> chunks = new CopyOnWriteArrayList<>();
 
-  public RagIndexService(HonokaProperties props, ObjectMapper mapper) {
+  public RagIndexService(
+      HonokaProperties props, ObjectMapper mapper, EmbeddingStore embeddingStore) {
     this.samplesDir = Paths.get(props.getSamplesDir()).toAbsolutePath().normalize();
     this.uploadsDir = Paths.get(props.getUploadsDir()).toAbsolutePath().normalize();
     this.indexDir = Paths.get(props.getIndexDir()).toAbsolutePath().normalize();
@@ -54,19 +57,22 @@ public class RagIndexService {
     this.defaultMode = props.getRagMode() == null ? "hybrid" : props.getRagMode();
     this.vectorWeight = props.getRagVectorWeight();
     this.mapper = mapper;
+    this.embeddingStore = embeddingStore;
   }
 
   @PostConstruct
-  void init() throws IOException {
+  void init() throws Exception {
     Files.createDirectories(samplesDir);
     Files.createDirectories(uploadsDir);
     Files.createDirectories(indexDir);
     if (!loadCache()) {
       rebuild();
+    } else {
+      embeddingStore.loadFrom(indexDir);
     }
   }
 
-  public synchronized Map<String, Object> rebuild() throws IOException {
+  public synchronized Map<String, Object> rebuild() throws Exception {
     List<ChunkRecord> built = new ArrayList<>();
     ingestDir(samplesDir, "samples", built);
     ingestDir(uploadsDir, "uploads", built);
@@ -75,11 +81,17 @@ public class RagIndexService {
     Path cache = indexDir.resolve(CACHE_FILE);
     mapper.writerWithDefaultPrettyPrinter().writeValue(cache.toFile(), built);
     log.info("RAG 索引重建完成：{} 个切片 → {}", built.size(), cache);
-    return Map.of(
-        "chunkCount", built.size(),
-        "samplesDir", samplesDir.toString(),
-        "uploadsDir", uploadsDir.toString(),
-        "cacheFile", cache.toString());
+
+    Map<String, Object> embSummary = embeddingStore.rebuild(built, indexDir);
+
+    Map<String, Object> out = new LinkedHashMap<>();
+    out.put("chunkCount", built.size());
+    out.put("samplesDir", samplesDir.toString());
+    out.put("uploadsDir", uploadsDir.toString());
+    out.put("cacheFile", cache.toString());
+    out.put("embedding", embSummary);
+    out.put("denseReady", embeddingStore.isDenseReady());
+    return out;
   }
 
   public List<ChunkRecord> allChunks() {
@@ -90,6 +102,18 @@ public class RagIndexService {
     return chunks.size();
   }
 
+  public boolean denseReady() {
+    return embeddingStore.isDenseReady();
+  }
+
+  public Map<String, Object> embeddingStats() {
+    Map<String, Object> m = new LinkedHashMap<>();
+    m.put("denseReady", embeddingStore.isDenseReady());
+    m.put("vectorCount", embeddingStore.size());
+    m.put("model", embeddingStore.modelUsed());
+    return m;
+  }
+
   public List<KeywordRetriever.ScoredChunk> retrieve(String query, Integer topK) {
     return retrieve(query, topK, null);
   }
@@ -97,7 +121,21 @@ public class RagIndexService {
   public List<KeywordRetriever.ScoredChunk> retrieve(String query, Integer topK, String mode) {
     int k = topK == null || topK < 1 ? defaultTopK : topK;
     String m = mode == null || mode.isBlank() ? defaultMode : mode;
-    return retriever.retrieve(chunks, query, k, m, vectorWeight);
+
+    float[] qVec = null;
+    Map<String, float[]> chunkVecs = null;
+    if (embeddingStore.isDenseReady() && !"keyword".equalsIgnoreCase(m)) {
+      try {
+        qVec = embeddingStore.embedQuery(query);
+        if (qVec != null) {
+          chunkVecs = embeddingStore.snapshot();
+        }
+      } catch (Exception e) {
+        log.warn("查询 Embedding 失败，回退 n-gram：{}", e.getMessage());
+      }
+    }
+
+    return retriever.retrieve(chunks, query, k, m, vectorWeight, qVec, chunkVecs);
   }
 
   public String defaultRetrieveMode() {

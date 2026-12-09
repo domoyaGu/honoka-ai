@@ -8,6 +8,7 @@
     "dev:web": "npm run dev --workspace @honoka/web",
     "dev:api-java": "mvn -f apps/api-java/pom.xml spring-boot:run",
     "lab:py": "python apps/py-labs/agent_rag_lab.py",
+    "eval:rag": "python apps/py-labs/eval_rag.py",
     "build": "npm run build --workspace @honoka/web",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },

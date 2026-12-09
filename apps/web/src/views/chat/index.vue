@@ -1,13 +1,16 @@
 <script setup lang="ts">
 /**
- * AI 对话页 —— Mock / RAG / Agent 流式
+ * AI 对话页 —— 第 2 跳真模型 + Mock 对照 + 第 3 跳 Agent HITL
  *
  * 数据流：输入 → AbortController → streamMockReply
- *   → tool 步骤（Agent）→ meta.citations → onChunk 追加 → 停止 abort
+ *   → tool / meta.citations → onChunk 追加 → 停止 abort
+ *   → pending_approval 写工具 → approveAgentStep → 更新轨迹
  */
-import { computed, nextTick, ref } from "vue";
+import { computed, nextTick, onMounted, ref } from "vue";
 import { ElMessage } from "element-plus";
 import {
+  approveAgentStep,
+  fetchLlmStatus,
   streamMockReply,
   type AgentToolStep,
   type Citation,
@@ -20,14 +23,29 @@ interface ChatMessage {
   content: string;
   citations?: Citation[];
   toolSteps?: AgentToolStep[];
+  agentRunId?: string;
 }
 
 const input = ref("");
 const streaming = ref(false);
+/** 默认真 RAG；无 Key 时后端会提示去配 .env */
 const mode = ref<StreamMode>("rag");
+const llmConfigured = ref(false);
+const llmModel = ref("");
 const messages = ref<ChatMessage[]>([]);
 const listRef = ref<HTMLElement | null>(null);
+const approvingKey = ref("");
 let abort: AbortController | null = null;
+
+onMounted(async () => {
+  try {
+    const st = await fetchLlmStatus();
+    llmConfigured.value = st.configured;
+    llmModel.value = st.model;
+  } catch {
+    llmConfigured.value = false;
+  }
+});
 
 function scrollBottom() {
   void nextTick(() => {
@@ -82,12 +100,21 @@ async function onSend() {
         onToolStep: (step) => {
           const msg = messages.value[assistantIdx];
           if (!msg) return;
+          if (step.runId) msg.agentRunId = step.runId;
           const list = msg.toolSteps ? [...msg.toolSteps] : [];
-          // 避免 done 里重复 steps 时刷两遍
-          if (list.some((s) => s.tool === step.tool && JSON.stringify(s.args) === JSON.stringify(step.args))) {
-            return;
+          const idx =
+            typeof step.stepIndex === "number"
+              ? list.findIndex((s) => s.stepIndex === step.stepIndex && s.runId === step.runId)
+              : list.findIndex(
+                  (s) =>
+                    s.tool === step.tool &&
+                    JSON.stringify(s.args) === JSON.stringify(step.args),
+                );
+          if (idx >= 0) {
+            list[idx] = { ...list[idx], ...step };
+          } else {
+            list.push(step);
           }
-          list.push(step);
           msg.toolSteps = list;
           scrollBottom();
         },
@@ -118,9 +145,59 @@ function onStop() {
   abort?.abort();
 }
 
-const modeLabel = computed(() =>
-  mode.value === "agent" ? "Agent Mock" : mode.value === "rag" ? "RAG Mock" : "纯 Mock",
-);
+function stepKey(msgId: string, step: AgentToolStep) {
+  return `${msgId}:${step.runId || ""}:${step.stepIndex ?? step.tool}`;
+}
+
+async function onApprove(msg: ChatMessage, step: AgentToolStep, decision: "approve" | "reject") {
+  const runId = step.runId || msg.agentRunId;
+  if (!runId || typeof step.stepIndex !== "number") {
+    ElMessage.error("缺少 runId/stepIndex，无法审批");
+    return;
+  }
+  const key = stepKey(msg.id, step);
+  if (approvingKey.value) return;
+  approvingKey.value = key;
+  try {
+    const data = await approveAgentStep({
+      runId,
+      stepIndex: step.stepIndex,
+      decision,
+    });
+    if (data.steps?.length) {
+      msg.toolSteps = data.steps;
+    } else if (data.step && msg.toolSteps) {
+      const list = [...msg.toolSteps];
+      const i = list.findIndex((s) => s.stepIndex === data.step?.stepIndex);
+      if (i >= 0) list[i] = data.step;
+      msg.toolSteps = list;
+    }
+    if (data.answer) {
+      msg.content = `${msg.content}\n\n——\n${data.answer}`;
+    }
+    ElMessage.success(decision === "approve" ? "已同意执行" : "已拒绝");
+    scrollBottom();
+  } catch (e) {
+    ElMessage.error(e instanceof Error ? e.message : "审批失败");
+  } finally {
+    approvingKey.value = "";
+  }
+}
+
+const modeLabel = computed(() => {
+  switch (mode.value) {
+    case "rag":
+      return "真·RAG";
+    case "chat":
+      return "真·对话";
+    case "rag-mock":
+      return "RAG Mock";
+    case "agent":
+      return "Agent Mock";
+    default:
+      return "纯 Mock";
+  }
+});
 </script>
 
 <template>
@@ -129,8 +206,13 @@ const modeLabel = computed(() =>
       <div class="head">
         <span>AI 对话 · {{ modeLabel }}</span>
         <el-tag size="small" type="success">SSE</el-tag>
+        <el-tag size="small" :type="llmConfigured ? 'success' : 'info'">
+          {{ llmConfigured ? `LLM · ${llmModel || "ok"}` : "未配 Key · 可用 Mock" }}
+        </el-tag>
         <el-radio-group v-model="mode" size="small" :disabled="streaming">
-          <el-radio-button value="rag">RAG</el-radio-button>
+          <el-radio-button value="rag">真·RAG</el-radio-button>
+          <el-radio-button value="chat">真·对话</el-radio-button>
+          <el-radio-button value="rag-mock">RAG Mock</el-radio-button>
           <el-radio-button value="agent">Agent</el-radio-button>
           <el-radio-button value="mock">Mock</el-radio-button>
         </el-radio-group>
@@ -153,11 +235,51 @@ const modeLabel = computed(() =>
             <div class="citations-title">工具调用</div>
             <div
               v-for="(s, si) in m.toolSteps"
-              :key="`${s.tool}-${si}`"
+              :key="`${s.tool}-${s.stepIndex ?? si}`"
               class="tool-step"
+              :class="{ pending: s.status === 'pending_approval' }"
             >
-              <code>{{ s.tool }}</code>
+              <div class="tool-head">
+                <code>{{ s.tool }}</code>
+                <el-tag
+                  v-if="s.status"
+                  size="small"
+                  :type="
+                    s.status === 'pending_approval'
+                      ? 'warning'
+                      : s.status === 'rejected'
+                        ? 'info'
+                        : s.status === 'executed'
+                          ? 'success'
+                          : 'primary'
+                  "
+                >
+                  {{ s.status }}
+                </el-tag>
+              </div>
               <span class="tool-args">{{ JSON.stringify(s.args) }}</span>
+              <p v-if="s.preview" class="tool-preview">{{ s.preview }}</p>
+              <div
+                v-if="s.status === 'pending_approval'"
+                class="tool-approve"
+              >
+                <el-button
+                  type="primary"
+                  size="small"
+                  :loading="approvingKey === stepKey(m.id, s)"
+                  :disabled="!!approvingKey && approvingKey !== stepKey(m.id, s)"
+                  @click="onApprove(m, s, 'approve')"
+                >
+                  同意执行
+                </el-button>
+                <el-button
+                  size="small"
+                  :disabled="!!approvingKey"
+                  @click="onApprove(m, s, 'reject')"
+                >
+                  拒绝
+                </el-button>
+              </div>
             </div>
           </div>
           <div class="bubble">{{ m.content || "…" }}</div>
@@ -190,7 +312,7 @@ const modeLabel = computed(() =>
         v-model="input"
         type="textarea"
         :rows="3"
-        placeholder="试问：Honoka 的后端推荐用哪个？端口是多少？"
+        placeholder="Agent 可试：今天模拟盘能不能开仓？同意的话帮我 tick 一笔"
         :disabled="streaming"
         @keydown.enter.exact.prevent="onSend"
       />
@@ -287,12 +409,37 @@ const modeLabel = computed(() =>
 }
 
 .tool-step {
-  margin-bottom: 4px;
+  margin-bottom: 8px;
 
   code {
     font-weight: 600;
     margin-right: 6px;
   }
+
+  &.pending {
+    padding: 8px;
+    border: 1px dashed #f59e0b;
+    border-radius: 6px;
+    background: #fffbeb;
+  }
+}
+
+.tool-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.tool-preview {
+  margin: 4px 0;
+  color: #92400e;
+}
+
+.tool-approve {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
 }
 
 .tool-args {

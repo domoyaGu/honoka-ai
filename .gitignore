@@ -43,3 +43,12 @@ data/index/*
 !data/index/.gitkeep
 !data/samples/
 !data/samples/**
+
+# local paper trading state
+tools/stock-signal/paper_state.json
+tools/stock-signal/output/kline_cache/
+
+# Fanqie writer MCP secrets
+tools/fanqie-writer-mcp/auth.json
+tools/fanqie-writer-mcp/progress.json
+tools/fanqie-publish/

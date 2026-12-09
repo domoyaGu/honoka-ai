@@ -1,0 +1,874 @@
+{
+  "mode": "flat",
+  "main_ids": [],
+  "follow_ids": [],
+  "thesis": "未识别清晰当月主线（头号「保险」分69、领先9（<72，不够主线））→ 扁平一视同仁，只看大盘进攻+个股A/B。",
+  "history": [
+    {
+      "ts": "2026-11-24 14:29:29",
+      "date": "2026-11-24",
+      "top": [
+        {
+          "id": "insurance",
+          "name": "保险",
+          "live_score": 69.0,
+          "board_pct": 2.2
+        },
+        {
+          "id": "agri",
+          "name": "农业综合",
+          "live_score": 60.0,
+          "board_pct": -0.01
+        },
+        {
+          "id": "beer",
+          "name": "啤酒",
+          "live_score": 56.0,
+          "board_pct": 0.62
+        },
+        {
+          "id": "auto",
+          "name": "汽车整车",
+          "live_score": 54.0,
+          "board_pct": 0.61
+        },
+        {
+          "id": "chemical",
+          "name": "化学原料",
+          "live_score": 52.0,
+          "board_pct": -0.44
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-24 14:30:29",
+      "date": "2026-11-24",
+      "top": [
+        {
+          "id": "insurance",
+          "name": "保险",
+          "live_score": 69.0,
+          "board_pct": 2.19
+        },
+        {
+          "id": "agri",
+          "name": "农业综合",
+          "live_score": 60.0,
+          "board_pct": null
+        },
+        {
+          "id": "auto",
+          "name": "汽车整车",
+          "live_score": 54.0,
+          "board_pct": 0.54
+        },
+        {
+          "id": "chemical",
+          "name": "化学原料",
+          "live_score": 52.0,
+          "board_pct": -0.52
+        },
+        {
+          "id": "beer",
+          "name": "啤酒",
+          "live_score": 48.0,
+          "board_pct": 0.48
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-24 14:31:27",
+      "date": "2026-11-24",
+      "top": [
+        {
+          "id": "insurance",
+          "name": "保险",
+          "live_score": 69.0,
+          "board_pct": 2.06
+        },
+        {
+          "id": "auto",
+          "name": "汽车整车",
+          "live_score": 60.0,
+          "board_pct": 0.52
+        },
+        {
+          "id": "agri",
+          "name": "农业综合",
+          "live_score": 60.0,
+          "board_pct": -0.17
+        },
+        {
+          "id": "chemical",
+          "name": "化学原料",
+          "live_score": 52.0,
+          "board_pct": -0.57
+        },
+        {
+          "id": "beer",
+          "name": "啤酒",
+          "live_score": 48.0,
+          "board_pct": 0.4
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-24 14:32:36",
+      "date": "2026-11-24",
+      "top": [
+        {
+          "id": "agri",
+          "name": "农业综合",
+          "live_score": 60.0,
+          "board_pct": null
+        },
+        {
+          "id": "beer",
+          "name": "啤酒",
+          "live_score": 56.0,
+          "board_pct": 0.53
+        },
+        {
+          "id": "insurance",
+          "name": "保险",
+          "live_score": 54.0,
+          "board_pct": null
+        },
+        {
+          "id": "auto",
+          "name": "汽车整车",
+          "live_score": 52.0,
+          "board_pct": null
+        },
+        {
+          "id": "chemical",
+          "name": "化学原料",
+          "live_score": 52.0,
+          "board_pct": -0.41
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-24 14:33:34",
+      "date": "2026-11-24",
+      "top": [
+        {
+          "id": "insurance",
+          "name": "保险",
+          "live_score": 69.0,
+          "board_pct": 2.03
+        },
+        {
+          "id": "auto",
+          "name": "汽车整车",
+          "live_score": 60.0,
+          "board_pct": 0.75
+        },
+        {
+          "id": "agri",
+          "name": "农业综合",
+          "live_score": 60.0,
+          "board_pct": null
+        },
+        {
+          "id": "internet",
+          "name": "互联网电商",
+          "live_score": 56.0,
+          "board_pct": 0.52
+        },
+        {
+          "id": "chemical",
+          "name": "化学原料",
+          "live_score": 52.0,
+          "board_pct": -0.39
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-24 14:34:29",
+      "date": "2026-11-24",
+      "top": [
+        {
+          "id": "insurance",
+          "name": "保险",
+          "live_score": 69.0,
+          "board_pct": 2.0
+        },
+        {
+          "id": "agri",
+          "name": "农业综合",
+          "live_score": 60.0,
+          "board_pct": null
+        },
+        {
+          "id": "appliance",
+          "name": "家电",
+          "live_score": 56.0,
+          "board_pct": 0.99
+        },
+        {
+          "id": "internet",
+          "name": "互联网电商",
+          "live_score": 56.0,
+          "board_pct": 0.82
+        },
+        {
+          "id": "auto",
+          "name": "汽车整车",
+          "live_score": 52.0,
+          "board_pct": null
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-24 14:35:36",
+      "date": "2026-11-24",
+      "top": [
+        {
+          "id": "agri",
+          "name": "农业综合",
+          "live_score": 60.0,
+          "board_pct": 0.01
+        },
+        {
+          "id": "beer",
+          "name": "啤酒",
+          "live_score": 56.0,
+          "board_pct": 0.51
+        },
+        {
+          "id": "insurance",
+          "name": "保险",
+          "live_score": 54.0,
+          "board_pct": null
+        },
+        {
+          "id": "auto",
+          "name": "汽车整车",
+          "live_score": 52.0,
+          "board_pct": null
+        },
+        {
+          "id": "chemical",
+          "name": "化学原料",
+          "live_score": 52.0,
+          "board_pct": null
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-24 14:36:30",
+      "date": "2026-11-24",
+      "top": [
+        {
+          "id": "insurance",
+          "name": "保险",
+          "live_score": 69.0,
+          "board_pct": 2.09
+        },
+        {
+          "id": "auto",
+          "name": "汽车整车",
+          "live_score": 60.0,
+          "board_pct": 0.74
+        },
+        {
+          "id": "agri",
+          "name": "农业综合",
+          "live_score": 60.0,
+          "board_pct": null
+        },
+        {
+          "id": "beer",
+          "name": "啤酒",
+          "live_score": 56.0,
+          "board_pct": 0.57
+        },
+        {
+          "id": "appliance",
+          "name": "家电",
+          "live_score": 56.0,
+          "board_pct": 0.87
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-24 14:37:28",
+      "date": "2026-11-24",
+      "top": [
+        {
+          "id": "insurance",
+          "name": "保险",
+          "live_score": 69.0,
+          "board_pct": 2.05
+        },
+        {
+          "id": "auto",
+          "name": "汽车整车",
+          "live_score": 60.0,
+          "board_pct": 0.61
+        },
+        {
+          "id": "agri",
+          "name": "农业综合",
+          "live_score": 60.0,
+          "board_pct": -0.13
+        },
+        {
+          "id": "chemical",
+          "name": "化学原料",
+          "live_score": 52.0,
+          "board_pct": -0.48
+        },
+        {
+          "id": "beer",
+          "name": "啤酒",
+          "live_score": 48.0,
+          "board_pct": 0.38
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-24 14:38:34",
+      "date": "2026-11-24",
+      "top": [
+        {
+          "id": "insurance",
+          "name": "保险",
+          "live_score": 69.0,
+          "board_pct": 1.99
+        },
+        {
+          "id": "agri",
+          "name": "农业综合",
+          "live_score": 60.0,
+          "board_pct": null
+        },
+        {
+          "id": "auto",
+          "name": "汽车整车",
+          "live_score": 54.0,
+          "board_pct": 0.57
+        },
+        {
+          "id": "chemical",
+          "name": "化学原料",
+          "live_score": 52.0,
+          "board_pct": -0.53
+        },
+        {
+          "id": "beer",
+          "name": "啤酒",
+          "live_score": 48.0,
+          "board_pct": null
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-24 14:39:31",
+      "date": "2026-11-24",
+      "top": [
+        {
+          "id": "insurance",
+          "name": "保险",
+          "live_score": 69.0,
+          "board_pct": 1.94
+        },
+        {
+          "id": "agri",
+          "name": "农业综合",
+          "live_score": 60.0,
+          "board_pct": -0.1
+        },
+        {
+          "id": "auto",
+          "name": "汽车整车",
+          "live_score": 54.0,
+          "board_pct": 0.6
+        },
+        {
+          "id": "appliance",
+          "name": "家电",
+          "live_score": 54.0,
+          "board_pct": 0.76
+        },
+        {
+          "id": "chemical",
+          "name": "化学原料",
+          "live_score": 52.0,
+          "board_pct": -0.5
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-24 14:40:35",
+      "date": "2026-11-24",
+      "top": [
+        {
+          "id": "insurance",
+          "name": "保险",
+          "live_score": 69.0,
+          "board_pct": 1.93
+        },
+        {
+          "id": "agri",
+          "name": "农业综合",
+          "live_score": 60.0,
+          "board_pct": null
+        },
+        {
+          "id": "appliance",
+          "name": "家电",
+          "live_score": 54.0,
+          "board_pct": 0.84
+        },
+        {
+          "id": "chemical",
+          "name": "化学原料",
+          "live_score": 52.0,
+          "board_pct": -0.4
+        },
+        {
+          "id": "beer",
+          "name": "啤酒",
+          "live_score": 48.0,
+          "board_pct": null
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-24 14:40:47",
+      "date": "2026-11-24",
+      "top": [
+        {
+          "id": "insurance",
+          "name": "保险",
+          "live_score": 69.0,
+          "board_pct": 1.96
+        },
+        {
+          "id": "agri",
+          "name": "农业综合",
+          "live_score": 60.0,
+          "board_pct": -0.05
+        },
+        {
+          "id": "beer",
+          "name": "啤酒",
+          "live_score": 56.0,
+          "board_pct": 0.51
+        },
+        {
+          "id": "auto",
+          "name": "汽车整车",
+          "live_score": 54.0,
+          "board_pct": 0.72
+        },
+        {
+          "id": "chemical",
+          "name": "化学原料",
+          "live_score": 52.0,
+          "board_pct": -0.37
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-24 14:40:47",
+      "date": "2026-11-24",
+      "top": [
+        {
+          "id": "insurance",
+          "name": "保险",
+          "live_score": 69.0,
+          "board_pct": 1.96
+        },
+        {
+          "id": "agri",
+          "name": "农业综合",
+          "live_score": 60.0,
+          "board_pct": -0.06
+        },
+        {
+          "id": "beer",
+          "name": "啤酒",
+          "live_score": 56.0,
+          "board_pct": 0.51
+        },
+        {
+          "id": "auto",
+          "name": "汽车整车",
+          "live_score": 54.0,
+          "board_pct": 0.72
+        },
+        {
+          "id": "chemical",
+          "name": "化学原料",
+          "live_score": 52.0,
+          "board_pct": -0.37
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-24 14:40:52",
+      "date": "2026-11-24",
+      "top": [
+        {
+          "id": "insurance",
+          "name": "保险",
+          "live_score": 69.0,
+          "board_pct": 1.96
+        },
+        {
+          "id": "agri",
+          "name": "农业综合",
+          "live_score": 60.0,
+          "board_pct": -0.05
+        },
+        {
+          "id": "beer",
+          "name": "啤酒",
+          "live_score": 56.0,
+          "board_pct": 0.51
+        },
+        {
+          "id": "auto",
+          "name": "汽车整车",
+          "live_score": 54.0,
+          "board_pct": 0.72
+        },
+        {
+          "id": "chemical",
+          "name": "化学原料",
+          "live_score": 52.0,
+          "board_pct": -0.37
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-24 14:41:04",
+      "date": "2026-11-24",
+      "top": [
+        {
+          "id": "insurance",
+          "name": "保险",
+          "live_score": 69.0,
+          "board_pct": 1.96
+        },
+        {
+          "id": "agri",
+          "name": "农业综合",
+          "live_score": 60.0,
+          "board_pct": -0.05
+        },
+        {
+          "id": "beer",
+          "name": "啤酒",
+          "live_score": 56.0,
+          "board_pct": 0.5
+        },
+        {
+          "id": "internet",
+          "name": "互联网电商",
+          "live_score": 56.0,
+          "board_pct": 0.62
+        },
+        {
+          "id": "auto",
+          "name": "汽车整车",
+          "live_score": 54.0,
+          "board_pct": 0.74
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-24 14:41:08",
+      "date": "2026-11-24",
+      "top": [
+        {
+          "id": "insurance",
+          "name": "保险",
+          "live_score": 69.0,
+          "board_pct": 1.96
+        },
+        {
+          "id": "agri",
+          "name": "农业综合",
+          "live_score": 60.0,
+          "board_pct": -0.05
+        },
+        {
+          "id": "beer",
+          "name": "啤酒",
+          "live_score": 56.0,
+          "board_pct": 0.5
+        },
+        {
+          "id": "internet",
+          "name": "互联网电商",
+          "live_score": 56.0,
+          "board_pct": 0.62
+        },
+        {
+          "id": "auto",
+          "name": "汽车整车",
+          "live_score": 54.0,
+          "board_pct": 0.74
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-24 14:41:20",
+      "date": "2026-11-24",
+      "top": [
+        {
+          "id": "insurance",
+          "name": "保险",
+          "live_score": 69.0,
+          "board_pct": 1.95
+        },
+        {
+          "id": "agri",
+          "name": "农业综合",
+          "live_score": 60.0,
+          "board_pct": -0.01
+        },
+        {
+          "id": "beer",
+          "name": "啤酒",
+          "live_score": 56.0,
+          "board_pct": 0.52
+        },
+        {
+          "id": "auto",
+          "name": "汽车整车",
+          "live_score": 54.0,
+          "board_pct": 0.76
+        },
+        {
+          "id": "appliance",
+          "name": "家电",
+          "live_score": 54.0,
+          "board_pct": 0.9
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-24 14:41:24",
+      "date": "2026-11-24",
+      "top": [
+        {
+          "id": "insurance",
+          "name": "保险",
+          "live_score": 69.0,
+          "board_pct": 1.95
+        },
+        {
+          "id": "agri",
+          "name": "农业综合",
+          "live_score": 60.0,
+          "board_pct": -0.01
+        },
+        {
+          "id": "beer",
+          "name": "啤酒",
+          "live_score": 56.0,
+          "board_pct": 0.52
+        },
+        {
+          "id": "auto",
+          "name": "汽车整车",
+          "live_score": 54.0,
+          "board_pct": 0.76
+        },
+        {
+          "id": "appliance",
+          "name": "家电",
+          "live_score": 54.0,
+          "board_pct": 0.9
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-24 14:42:08",
+      "date": "2026-11-24",
+      "top": [
+        {
+          "id": "agri",
+          "name": "农业综合",
+          "live_score": 60.0,
+          "board_pct": null
+        },
+        {
+          "id": "insurance",
+          "name": "保险",
+          "live_score": 54.0,
+          "board_pct": null
+        },
+        {
+          "id": "auto",
+          "name": "汽车整车",
+          "live_score": 52.0,
+          "board_pct": null
+        },
+        {
+          "id": "chemical",
+          "name": "化学原料",
+          "live_score": 52.0,
+          "board_pct": null
+        },
+        {
+          "id": "beer",
+          "name": "啤酒",
+          "live_score": 48.0,
+          "board_pct": null
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-24 14:42:12",
+      "date": "2026-11-24",
+      "top": [
+        {
+          "id": "agri",
+          "name": "农业综合",
+          "live_score": 60.0,
+          "board_pct": null
+        },
+        {
+          "id": "insurance",
+          "name": "保险",
+          "live_score": 54.0,
+          "board_pct": null
+        },
+        {
+          "id": "auto",
+          "name": "汽车整车",
+          "live_score": 52.0,
+          "board_pct": null
+        },
+        {
+          "id": "chemical",
+          "name": "化学原料",
+          "live_score": 52.0,
+          "board_pct": null
+        },
+        {
+          "id": "beer",
+          "name": "啤酒",
+          "live_score": 48.0,
+          "board_pct": null
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-24 14:42:14",
+      "date": "2026-11-24",
+      "top": [
+        {
+          "id": "agri",
+          "name": "农业综合",
+          "live_score": 60.0,
+          "board_pct": null
+        },
+        {
+          "id": "beer",
+          "name": "啤酒",
+          "live_score": 56.0,
+          "board_pct": 0.53
+        },
+        {
+          "id": "insurance",
+          "name": "保险",
+          "live_score": 54.0,
+          "board_pct": null
+        },
+        {
+          "id": "auto",
+          "name": "汽车整车",
+          "live_score": 54.0,
+          "board_pct": 0.8
+        },
+        {
+          "id": "chemical",
+          "name": "化学原料",
+          "live_score": 52.0,
+          "board_pct": null
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-24 14:42:15",
+      "date": "2026-11-24",
+      "top": [
+        {
+          "id": "agri",
+          "name": "农业综合",
+          "live_score": 60.0,
+          "board_pct": null
+        },
+        {
+          "id": "insurance",
+          "name": "保险",
+          "live_score": 54.0,
+          "board_pct": null
+        },
+        {
+          "id": "appliance",
+          "name": "家电",
+          "live_score": 54.0,
+          "board_pct": 0.9
+        },
+        {
+          "id": "chemical",
+          "name": "化学原料",
+          "live_score": 52.0,
+          "board_pct": null
+        },
+        {
+          "id": "beer",
+          "name": "啤酒",
+          "live_score": 48.0,
+          "board_pct": 0.46
+        }
+      ]
+    },
+    {
+      "ts": "2026-11-24 14:42:28",
+      "date": "2026-11-24",
+      "top": [
+        {
+          "id": "insurance",
+          "name": "保险",
+          "live_score": 69.0,
+          "board_pct": 1.98
+        },
+        {
+          "id": "agri",
+          "name": "农业综合",
+          "live_score": 60.0,
+          "board_pct": 0.02
+        },
+        {
+          "id": "appliance",
+          "name": "家电",
+          "live_score": 54.0,
+          "board_pct": 0.94
+        },
+        {
+          "id": "auto",
+          "name": "汽车整车",
+          "live_score": 52.0,
+          "board_pct": null
+        },
+        {
+          "id": "chemical",
+          "name": "化学原料",
+          "live_score": 52.0,
+          "board_pct": -0.29
+        }
+      ]
+    }
+  ],
+  "pending_switch": null,
+  "updated": "2026-11-24 14:42:28"
+}

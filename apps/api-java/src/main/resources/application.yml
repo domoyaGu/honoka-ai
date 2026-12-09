@@ -23,6 +23,16 @@ honoka:
   # keyword | vector | hybrid（本地 n-gram 伪向量，见 HybridRetriever）
   rag-mode: ${HONOKA_RAG_MODE:hybrid}
   rag-vector-weight: ${HONOKA_RAG_VECTOR_WEIGHT:0.45}
+  # 第 3 跳：股票模拟盘工具（tools/stock-signal Flask），写操作走 HITL
+  stock-signal-base-url: ${STOCK_SIGNAL_BASE_URL:http://127.0.0.1:8765}
+  # 第 2 跳真流式：密钥只从环境 / 根 .env 注入，勿写进本文件明文
+  llm:
+    api-base: ${OPENAI_API_BASE:https://api.openai.com/v1}
+    api-key: ${OPENAI_API_KEY:}
+    model: ${OPENAI_MODEL:gpt-4o-mini}
+    embedding-model: ${OPENAI_EMBEDDING_MODEL:text-embedding-3-small}
+    temperature: ${HONOKA_LLM_TEMPERATURE:0.2}
+    max-tokens: ${HONOKA_LLM_MAX_TOKENS:1024}
 
 logging:
   level:

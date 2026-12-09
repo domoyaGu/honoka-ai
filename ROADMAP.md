@@ -78,9 +78,9 @@
 | 状态 | 内容 |
 |------|------|
 | ✅ | 关键词 + 伪向量 hybrid、引用 DTO、SSE Mock、黄金问 fixtures、相关 docs |
-| → **本跳优先 1** | 真模型流式（对话 / RAG 生成接真 API） |
-| → **本跳优先 2** | 真 Embedding + 向量检索（替换 n-gram 占位；hybrid 保留） |
-| → **本跳优先 3** | 评测脚本或固定手测清单出对比结果 |
+| ✅ **本跳优先 1** | 真模型流式：`/chat/stream`、`/chat/rag-stream`（Mock 仍保留对照） |
+| ✅ **本跳优先 2** | 真 Embedding：`EmbeddingStore` + `/rag/rebuild`；无 Key 仍 n-gram |
+| ✅ **本跳优先 3** | 黄金问：`npm run eval:rag` → `apps/py-labs/eval_rag.py` |
 
 ### 本跳验收
 
@@ -146,5 +146,5 @@
 
 ## 当前执行指针
 
-- **所在**：第 1 跳能力基本具备（演示级）；**正在攻第 2 跳**。  
-- **未另指定时**：先做第 2 跳优先 1 — **真模型流式**。
+- **所在**：第 2 跳主路径（流式 / Embedding / 黄金问脚本）已齐；配 Key 手测验收。  
+- **未另指定时**：第 2 跳加深（Rerank / Trace）或第 1 跳薄后端 JWT，或进第 3 跳 Agent 真循环——由你定。
