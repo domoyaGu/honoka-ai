@@ -1,9 +1,0 @@
-{
-  "duration": 41.6,
-  "size": "1080x1920",
-  "fps": 30,
-  "audio": {
-    "narration": { "file": "audio/narration.wav", "gain": 1 },
-    "bgm": { "file": "audio/music.wav", "gain": 0.28, "duckDb": -16 }
-  }
-}
