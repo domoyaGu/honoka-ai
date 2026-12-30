@@ -6,7 +6,7 @@
 (function (root) {
   var config = {
     name: '猫来偷菜',
-    version: '2.5.0',
+    version: '2.7.0',
     // 换成你的正式小游戏 AppID 后，把下面改成流量主广告位
     rewardedAdUnitId: 'adunit-rewarded-placeholder',
     interstitialAdUnitId: 'adunit-interstitial-placeholder',

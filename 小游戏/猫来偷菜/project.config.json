@@ -4,9 +4,7 @@
     "ignore": [
       { "type": "file", "value": "index.html" },
       { "type": "file", "value": "README.md" },
-      { "type": "file", "value": "玩法prompt.md" },
-      { "type": "folder", "value": "assets/stall/cat-steal-poses" },
-      { "type": "folder", "value": "assets/stall/jimeng-试看" }
+      { "type": "file", "value": "玩法prompt.md" }
     ]
   },
   "setting": {

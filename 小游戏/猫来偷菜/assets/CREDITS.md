@@ -1,7 +1,12 @@
 # 素材来源
 
-菜品、摊位、料盒、托盘和走路的猫都是本游戏自己画的素材，按夜市实物来画，不是网上的方图。游戏运行时不访问外部图片。当前玩法主要用菜、摊位和猫。
+游戏运行时不访问外部图片。当前只用这些素材：
 
-对局界面是即梦生成的大桌镜头，放在 `assets/stall/ui-play/`：半张脸、一只爪、两只爪、伸爪偷菜。旧的趴桌猫图仍留在 `assets/stall/cat-pov/`，当前对局不再使用。
+- `assets/food/`：十道菜
+- `assets/stall/ui-play/peek.jpg`：首页和大桌探头
+- `assets/stall/ui-play/one-paw.jpg`、`two-paw.jpg`、`reach.jpg`：旧动作参考，对局不再直接用
+- `assets/stall/ui-play/gen/one-paw.png`：猫伸出一只爪子
+- `assets/stall/ui-play/gen/two-paw.png`：猫伸出两只爪子
+- `assets/stall/ui-play/gen/steal-1.png` 到 `steal-5.png`：猫按格子偷上沿盘子里的烤串
 
-生成脚本在 `tools/make-real-assets.py`。
+对局在配菜格为 5 格时，盯梢和偷菜改用这些动作图。
