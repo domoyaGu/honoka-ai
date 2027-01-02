@@ -2,7 +2,7 @@
  * 猫来偷菜 · 主循环
  * 上方挂着要配的盘。大木桌铺满下半屏，配菜格在桌面上沿、猫的近处。点桌上的菜放到格子里，点格子可退回。
  * 某盘菜齐了立刻自动收走。配菜格满了且配不齐任何在场的盘，这一局失败。
- * 猫只偷它爱吃的烤串、小龙虾、烤冷面。配菜格里出现这些菜时猫会盯上，对局切到对应爪子和偷盘图，到点就叼走一份。
+ * 猫只偷它爱吃的烤串、小龙虾、烤冷面。对局用拆开的桌子、盘子、菜和猫素材拼出来；盯上后爪子伸上来，到点猫探身去叼那一格，菜飞到嘴边。
  * 点逗猫棒把猫引开几秒。引开期间可以安心配爱吃的菜。
  * 数据流：点桌上的菜 → 进配菜格 → 匹配在场的盘 → 自动收盘 → 格子满且配不齐则失败。
  * 没过第 1 关只开第 1 关；过了默认第 2 关；过了第 2 关才能选第 2 或第 3 关。
@@ -68,15 +68,19 @@
   function loadAssets() {
     var id;
     for (id in ITEMS) loadOne(ITEMS[id].img + '?v=cat2', foodImg, id);
-    // 首页仍用探头底图。对局里猫伸爪、偷盘改用即梦动作图，不再现画爪子。
-    loadOne('assets/stall/ui-play/peek.jpg?v=ui1', stallImg, 'posePeek');
-    loadOne('assets/stall/ui-play/gen/one-paw.png?v=pose1', stallImg, 'poseOne');
-    loadOne('assets/stall/ui-play/gen/two-paw.png?v=pose1', stallImg, 'poseTwo');
-    loadOne('assets/stall/ui-play/gen/steal-1.png?v=pose1', stallImg, 'steal1');
-    loadOne('assets/stall/ui-play/gen/steal-2.png?v=pose1', stallImg, 'steal2');
-    loadOne('assets/stall/ui-play/gen/steal-3.png?v=pose1', stallImg, 'steal3');
-    loadOne('assets/stall/ui-play/gen/steal-4.png?v=pose1', stallImg, 'steal4');
-    loadOne('assets/stall/ui-play/gen/steal-5.png?v=pose1', stallImg, 'steal5');
+    // 对局用拆开的小素材拼场景，猫、爪子、盘子和菜各自活动。
+    loadOne('assets/stall/ui-play/sprites/bg.png?v=spr1', stallImg, 'bg');
+    loadOne('assets/stall/ui-play/sprites/plate.png?v=spr1', stallImg, 'plate');
+    loadOne('assets/stall/ui-play/sprites/cat-peek.png?v=spr1', stallImg, 'catPeek');
+    loadOne('assets/stall/ui-play/sprites/paw-one.png?v=spr1', stallImg, 'pawOne');
+    loadOne('assets/stall/ui-play/sprites/paw-left.png?v=spr1', stallImg, 'pawLeft');
+    loadOne('assets/stall/ui-play/sprites/paw-right.png?v=spr1', stallImg, 'pawRight');
+    loadOne('assets/stall/ui-play/sprites/cat-steal-1.png?v=spr1', stallImg, 'steal1');
+    loadOne('assets/stall/ui-play/sprites/cat-steal-2.png?v=spr1', stallImg, 'steal2');
+    loadOne('assets/stall/ui-play/sprites/cat-steal-3.png?v=spr1', stallImg, 'steal3');
+    loadOne('assets/stall/ui-play/sprites/cat-steal-4.png?v=spr1', stallImg, 'steal4');
+    loadOne('assets/stall/ui-play/sprites/cat-steal-5.png?v=spr1', stallImg, 'steal5');
+    for (id in ITEMS) loadOne('assets/stall/ui-play/sprites/dish-' + id + '.png?v=spr1', stallImg, 'dish_' + id);
     assetsReady = true;
   }
 
@@ -260,21 +264,67 @@
     return true;
   }
 
-  function stealPoseImg(key) {
+  function stallSprite(key) {
     var img = stallImg[key];
     return img && img._ok ? img : null;
   }
 
-  // 动作图里上沿五盘的位置。配菜格是 5 格时，盯梢和偷菜都切到这些图。
+  // 五盘桌子上沿配菜盘。平常、盯梢、偷菜都对这五个盘子。
   var POSE_PLATES = [
-    { x: 52, y: 822, w: 110, h: 76 },
-    { x: 193, y: 822, w: 110, h: 76 },
-    { x: 333, y: 822, w: 110, h: 76 },
-    { x: 472, y: 822, w: 110, h: 76 },
-    { x: 612, y: 822, w: 110, h: 76 }
+    { x: 50, y: 824, w: 114, h: 72 },
+    { x: 191, y: 824, w: 114, h: 72 },
+    { x: 331, y: 824, w: 114, h: 72 },
+    { x: 470, y: 824, w: 114, h: 72 },
+    { x: 610, y: 824, w: 114, h: 72 }
   ];
 
-  // 动作图里下面两排菜的大概位置，只用来接点击，菜本身已经画在图里。
+  var PLATE_CENTERS = [
+    { cx: 95.1, cy: 858.5 },
+    { cx: 236.3, cy: 857.9 },
+    { cx: 375.7, cy: 857.9 },
+    { cx: 515.6, cy: 857.2 },
+    { cx: 654.9, cy: 857.9 }
+  ];
+
+  var PLATE_SPRITE = { x: 298.2, y: 809.6, w: 155.6, h: 104.2 };
+
+  var CAT_PEEK = { x: 207.7, y: 577.1, w: 340.5, h: 184.3 };
+  var CAT_STEAL = {
+    1: { x: 115.2, y: 553.0, w: 367.2, h: 249.5 },
+    2: { x: 149.7, y: 556.9, w: 339.8, h: 240.4 },
+    3: { x: 206.4, y: 597.3, w: 404.3, h: 229.9 },
+    4: { x: 233.7, y: 596.7, w: 318.4, h: 219.5 },
+    5: { x: 227.9, y: 582.3, w: 380.2, h: 226.0 }
+  };
+  var PAW_BOX = {
+    one: { x: 230.5, y: 719.8, w: 79.4, h: 53.4 },
+    left: { x: 210.9, y: 717.2, w: 74.9, h: 48.9 },
+    right: { x: 469.4, y: 714.5, w: 74.2, h: 48.9 }
+  };
+
+  // 偷盘时嘴里叼菜的位置。菜从格子飞到这里。
+  var STEAL_MOUTH = {
+    1: { x: 234, y: 726, s: 92 },
+    2: { x: 248, y: 726, s: 92 },
+    3: { x: 376, y: 726, s: 92 },
+    4: { x: 364, y: 726, s: 92 },
+    5: { x: 372, y: 724, s: 92 }
+  };
+
+  var DISH_BOX = {
+    chuan: { x: 8.5, y: 930.2, w: 160.8, h: 119.9 },
+    fen: { x: 153.6, y: 941.2, w: 162.1, h: 108.1 },
+    tofu: { x: 294.9, y: 948.4, w: 161.5, h: 100.3 },
+    hulu: { x: 442.1, y: 929.5, w: 162.1, h: 117.2 },
+    jian: { x: 556.0, y: 938.6, w: 162.1, h: 110.1 },
+    mei: { x: 0.0, y: 1061.7, w: 194.0, h: 122.5 },
+    leng: { x: 160.8, y: 1072.8, w: 162.1, h: 121.2 },
+    yu: { x: 295.6, y: 1062.4, w: 162.1, h: 132.9 },
+    xia: { x: 416.0, y: 1061.7, w: 211.6, h: 125.1 },
+    bing: { x: 583.3, y: 1063.0, w: 161.5, h: 116.6 }
+  };
+
+  // 下面两排菜的点击范围。
   var POSE_TABLE = [
     { id: 'chuan', x: 36, y: 960, w: 130, h: 108 },
     { id: 'fen', x: 176, y: 960, w: 130, h: 108 },
@@ -293,22 +343,124 @@
     return Math.max(1, Math.min(5, slot + 1));
   }
 
-  // 盯上爱吃的菜时先出一只爪，再出两只爪；叼走时按格子换对应的偷盘图。
-  function currentPlayPose() {
-    if (!play) return null;
-    if (play.stealFx && play.stealFx.slot != null) {
-      return stealPoseImg('steal' + stealPoseIndex(play.stealFx.slot, trayCap()));
-    }
-    if (play.cat.mode === 'watch' && play.cat.target) {
-      var total = play.catCfg.notice || 1;
-      var progressed = 1 - Math.max(0, play.cat.watchLeft) / total;
-      return stealPoseImg(progressed < 0.42 ? 'poseOne' : 'poseTwo');
-    }
-    return null;
+  function posePlayOn() {
+    return !!(stallImg.bg && stallImg.bg._ok);
   }
 
-  function posePlayOn() {
-    return !!currentPlayPose();
+  function drawLaid(img, box, dx, dy) {
+    if (!img || !img._ok || !box) return false;
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(img, box.x + (dx || 0), box.y + (dy || 0), box.w, box.h);
+    return true;
+  }
+
+  function watchProgress() {
+    if (!play || play.cat.mode !== 'watch') return 0;
+    var total = play.catCfg.notice || 1;
+    return 1 - Math.max(0, play.cat.watchLeft) / total;
+  }
+
+  function stealProgress() {
+    if (!play || !play.stealFx) return 0;
+    return Math.max(0, Math.min(1, (Date.now() - play.stealFx.startedAt) / 420));
+  }
+
+  function catBob() {
+    return Math.sin(Date.now() / 420) * 3.2;
+  }
+
+  function drawPawSprite(img, box, amount) {
+    if (!img || amount <= 0) return;
+    var dy = (1 - amount) * 42;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 708, 750, 160);
+    ctx.clip();
+    ctx.globalAlpha = Math.min(1, amount * 1.4);
+    drawLaid(img, box, 0, dy);
+    ctx.restore();
+  }
+
+  // 桌子、盘子、菜、猫分开画。猫探头起伏，盯梢时爪子伸上来，偷菜时猫探身、菜飞到嘴边。
+  function drawStallScene(opt) {
+    opt = opt || {};
+    var bg = stallSprite('bg');
+    if (bg) {
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(bg, 0, 0, config.designWidth, config.designHeight);
+    } else {
+      ctx.fillStyle = '#1a1420';
+      ctx.fillRect(0, 0, config.designWidth, config.designHeight);
+      return;
+    }
+
+    var plateImg = stallSprite('plate');
+    var i;
+    if (plateImg) {
+      for (i = 0; i < PLATE_CENTERS.length; i++) {
+        drawLaid(plateImg, PLATE_SPRITE, PLATE_CENTERS[i].cx - (PLATE_SPRITE.x + PLATE_SPRITE.w / 2), PLATE_CENTERS[i].cy - (PLATE_SPRITE.y + PLATE_SPRITE.h / 2));
+      }
+    }
+
+    if (play && opt.playfield) {
+      var slots = traySlots(trayCap());
+      var shown = visualTrayIds();
+      slots.forEach(function (slot, t) {
+        var stolenHere = play.stealFx && play.stealFx.slot === t;
+        var placingHere = play.placeFx && play.placeFx.slot === t;
+        if (shown[t] && !stolenHere && !placingHere) {
+          var icon = Math.min(slot.w, slot.h) - 16;
+          drawFoodIcon(shown[t], slot.x + (slot.w - icon) / 2, slot.y + (slot.h - icon) / 2, icon);
+        }
+      });
+    }
+
+    var motion = catBob();
+    var stealOn = !!(play && play.stealFx && opt.playfield);
+    if (stealOn) {
+      var poseIndex = stealPoseIndex(play.stealFx.slot, trayCap());
+      var stealImg = stallSprite('steal' + poseIndex) || stallSprite('catPeek');
+      var stealBox = CAT_STEAL[poseIndex] || CAT_PEEK;
+      var plate = traySlotBox(play.stealFx.slot);
+      var u = stealProgress();
+      var lunge = Math.sin(Math.min(1, u) * Math.PI);
+      var dx = ((plate.x + plate.w / 2) - 375) * 0.06 * lunge;
+      var dy = 16 * lunge + motion * 0.3;
+      drawLaid(stealImg, stealBox, dx, dy);
+    } else {
+      var peek = stallSprite('catPeek');
+      var sink = 0;
+      var rise = 0;
+      if (play && opt.playfield) {
+        if (play.cat.mode === 'away') sink = 62;
+        else if (play.cat.mode === 'watch') rise = 8 + watchProgress() * 10;
+      }
+      drawLaid(peek, CAT_PEEK, 0, motion - rise + sink);
+      if (play && opt.playfield && play.cat.mode !== 'away' && !play.stealFx) {
+        var p = watchProgress();
+        if (play.cat.mode === 'watch') {
+          if (p < 0.42) drawPawSprite(stallSprite('pawOne'), PAW_BOX.one, Math.min(1, p / 0.42));
+          else {
+            drawPawSprite(stallSprite('pawLeft'), PAW_BOX.left, 1);
+            drawPawSprite(stallSprite('pawRight'), PAW_BOX.right, Math.min(1, (p - 0.42) / 0.3));
+          }
+        }
+      }
+    }
+
+    if (opt.dishes !== false) {
+      POSE_TABLE.forEach(function (food) {
+        var box = DISH_BOX[food.id];
+        var img = stallSprite('dish_' + food.id);
+        var usable = !play || !opt.playfield || stallHas(food.id);
+        ctx.save();
+        ctx.globalAlpha = usable ? 1 : 0.4;
+        if (!drawLaid(img, box, 0, 0)) {
+          drawFoodIcon(food.id, food.x + 20, food.y + 16, 72);
+        }
+        ctx.restore();
+      });
+    }
   }
 
   // 桌面铺满下半屏后，十个菜按两排摆在配菜格下面。
@@ -332,14 +484,7 @@
   ];
 
   function drawPlayBg() {
-    var pose = currentPlayPose();
-    var img = pose || stallImg.posePeek;
-    if (img && img._ok) {
-      ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(img, 0, 0, config.designWidth, config.designHeight);
-    } else {
-      drawBg();
-    }
+    drawStallScene({ playfield: true, dishes: true });
   }
 
   // 盖住底图里原来的菜和桌下格子，让木桌从桌沿一直铺到屏幕底。
@@ -387,9 +532,8 @@
   }
 
   function traySlots(cap) {
-    // 动作图在场时，配菜格改跟图里上沿五盘对齐。
+    // 五盘桌子固定。格子数不是 5 时，按左右把现有格子对到最近的盘子上。
     if (posePlayOn()) {
-      // 动作图固定五盘。格子数不是 5 时，按左右把现有格子对到最近的盘子上。
       var mapped = [];
       var i;
       for (i = 0; i < cap; i++) {
@@ -428,13 +572,7 @@
   }
 
   function drawBg() {
-    if (stallImg.posePeek && stallImg.posePeek._ok) {
-      ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(stallImg.posePeek, 0, 0, config.designWidth, config.designHeight);
-    } else {
-      ctx.fillStyle = '#1a1420';
-      ctx.fillRect(0, 0, config.designWidth, config.designHeight);
-    }
+    drawStallScene({ playfield: false, dishes: true });
     var shade = ctx.createLinearGradient(0, 280, 0, config.designHeight);
     shade.addColorStop(0, 'rgba(28, 16, 12, 0)');
     shade.addColorStop(1, 'rgba(28, 16, 12, 0.28)');
@@ -564,7 +702,8 @@
         coolLeft: 0,
         target: null
       },
-      stealFx: null
+      stealFx: null,
+      placeFx: null
     };
     fillBoard();
     scene = 'brief';
@@ -674,6 +813,8 @@
     }
     var stolen = play.tray[pick.slot];
     var stolenBox = traySlotBox(pick.slot);
+    // 先记下偷之前的格子，动画期间别的盘不要跟着往前挤。
+    var layoutBefore = play.tray.slice();
     play.tray.splice(pick.slot, 1);
     play.stolen += 1;
     play.stealFx = {
@@ -681,6 +822,7 @@
       id: stolen,
       slot: pick.slot,
       box: { x: stolenBox.x, y: stolenBox.y, w: stolenBox.w, h: stolenBox.h },
+      layoutBefore: layoutBefore,
       startedAt: Date.now(),
       until: Date.now() + 1600
     };
@@ -709,6 +851,7 @@
 
   function tickCat(dt) {
     if (play.stealFx && Date.now() > play.stealFx.until) play.stealFx = null;
+    if (play.placeFx && Date.now() > play.placeFx.until) play.placeFx = null;
     if (play.cat.coolLeft > 0) play.cat.coolLeft = Math.max(0, play.cat.coolLeft - dt);
 
     if (play.guide && play.guideStep === 0) return;
@@ -742,12 +885,7 @@
   }
 
   function drawLobbyBg() {
-    if (stallImg.posePeek && stallImg.posePeek._ok) {
-      ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(stallImg.posePeek, 0, 0, config.designWidth, config.designHeight);
-    } else {
-      drawBg();
-    }
+    drawStallScene({ playfield: false, dishes: true });
     var shade = ctx.createLinearGradient(0, 860, 0, 1334);
     shade.addColorStop(0, 'rgba(28, 16, 12, 0)');
     shade.addColorStop(1, 'rgba(28, 16, 12, 0.72)');
@@ -1000,6 +1138,69 @@
     return map;
   }
 
+  // 偷菜动画期间按偷之前的盘子摆菜。后面被自动收走的份会空出来，但别的盘不往前挤。
+  function visualTrayIds() {
+    var cap = trayCap();
+    var ids = [];
+    var t;
+    if (!play.stealFx || !play.stealFx.layoutBefore) {
+      for (t = 0; t < cap; t++) ids.push(play.tray[t] || null);
+      return ids;
+    }
+    var remain = countMap(play.tray);
+    var before = play.stealFx.layoutBefore;
+    for (t = 0; t < cap; t++) {
+      if (t === play.stealFx.slot) {
+        ids.push(null);
+        continue;
+      }
+      var id = before[t] || null;
+      if (id && remain[id]) {
+        ids.push(id);
+        remain[id] -= 1;
+      } else {
+        ids.push(null);
+      }
+    }
+    return ids;
+  }
+
+  function paintEmptyPlate(slot, wide) {
+    var cx = slot.x + slot.w / 2;
+    var cy = slot.y + slot.h / 2 + 2;
+    var rx = slot.w * (wide ? 0.56 : 0.46);
+    var ry = slot.h * (wide ? 0.54 : 0.40);
+    ctx.fillStyle = '#f4ead8';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#e2c8a4';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  function drawStealFoodOverlay() {
+    if (!play.stealFx || !play.stealFx.id) return;
+    var poseIndex = stealPoseIndex(play.stealFx.slot, trayCap());
+    var mouth = STEAL_MOUTH[poseIndex] || STEAL_MOUTH[3];
+    var slot = play.stealFx.box || traySlotBox(play.stealFx.slot);
+    var u = Math.max(0, Math.min(1, (Date.now() - play.stealFx.startedAt) / 520));
+    var x = slot.x + slot.w / 2 + (mouth.x - (slot.x + slot.w / 2)) * u;
+    var y = slot.y + slot.h / 2 + (mouth.y - (slot.y + slot.h / 2)) * u - Math.sin(u * Math.PI) * 36;
+    var size = 56 + u * 28;
+    drawFoodIcon(play.stealFx.id, x - size / 2, y - size / 2, size);
+  }
+
+  function drawPlaceFx() {
+    if (!play.placeFx) return;
+    var u = Math.max(0, Math.min(1, (Date.now() - play.placeFx.startedAt) / 260));
+    var x = play.placeFx.x0 + (play.placeFx.x1 - play.placeFx.x0) * u;
+    var y = play.placeFx.y0 + (play.placeFx.y1 - play.placeFx.y0) * u - Math.sin(u * Math.PI) * 28;
+    drawFoodIcon(play.placeFx.id, x - 28, y - 28, 56);
+  }
+
   function drawPlay() {
     var poseOn = posePlayOn();
     drawPlayBg();
@@ -1051,25 +1252,23 @@
 
     var cap = trayCap();
     var slots = traySlots(cap);
+    var shown = visualTrayIds();
     slots.forEach(function (slot, t) {
       addBtn('tray', slot.x, slot.y, slot.w, slot.h, { slot: t });
       if (!poseOn) {
         fillRound(slot.x, slot.y, slot.w, slot.h, 16, '#f6e6cc');
         strokeRound(slot.x, slot.y, slot.w, slot.h, 16, '#c48a58', 3);
       }
-      var stolenHere = play.stealFx && play.stealFx.slot === t;
-      if (play.tray[t] && !(poseOn && stolenHere)) {
-        var icon = Math.min(slot.w, slot.h) - 16;
-        drawFoodIcon(play.tray[t], slot.x + (slot.w - icon) / 2, slot.y + (slot.h - icon) / 2, icon);
-      }
-      if (play.tray[t] || (poseOn && play.cat.mode === 'watch' && play.cat.target && play.cat.target.slot === t)) {
+      if (shown[t] || (play.cat.mode === 'watch' && play.cat.target && play.cat.target.slot === t)) {
         if (play.cat.mode === 'watch' && play.cat.target && play.cat.target.slot === t) {
           strokeRound(slot.x, slot.y, slot.w, slot.h, 18, '#d4654a', 4);
-        } else if (play.tray[t] && isLiked(play.tray[t]) && play.cat.mode === 'watch') {
+        } else if (shown[t] && isLiked(shown[t]) && play.cat.mode === 'watch') {
           strokeRound(slot.x, slot.y, slot.w, slot.h, 18, '#d4654a', 3);
         }
       }
     });
+    drawPlaceFx();
+    drawStealFoodOverlay();
 
     fillRound(0, 1228, 750, 106, 0, 'rgba(48, 20, 14, 0.55)');
     addBtn('hint', 18, 1256, 168, 56);
@@ -1309,7 +1508,18 @@
         showToast('先点逗猫棒，把猫引开');
         return;
       }
+      var dest = traySlotBox(play.tray.length);
       play.tray.push(b.item);
+      play.placeFx = {
+        id: b.item,
+        slot: play.tray.length - 1,
+        x0: b.x + b.w / 2,
+        y0: b.y + b.h / 2,
+        x1: dest.x + dest.w / 2,
+        y1: dest.y + dest.h / 2,
+        startedAt: Date.now(),
+        until: Date.now() + 260
+      };
       if (play.guide && play.guideStep === 0 && b.item === 'chuan') play.guideStep = 1;
       if (play.guide && play.guideStep === 2 && canFill(play.tray, play.board[0].order)) {
         play.guideStep = 3;
@@ -1318,6 +1528,7 @@
       }
       settleBoard();
     } else if (b.id === 'tray' && scene === 'play') {
+      if (play.stealFx) return;
       if (play.tray[b.slot]) play.tray.splice(b.slot, 1);
       settleBoard();
     } else if (b.id === 'hint') {
